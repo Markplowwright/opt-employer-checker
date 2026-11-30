@@ -14,7 +14,7 @@ test("citizenship statements are quoted", () => {
   hit("Applicants must be US citizens or hold a green card, per contract terms.");
   hit("U.S. Citizenship required for the purposes of obtaining a security clearance.");
   hit("Proof of citizenship will be verified before the start date.");
-  hit("You must meet the residency requirement of three of the last five years in the United States.");
+  hit("Primary U.S. residency for three of the last five years is required.");
 });
 
 test("clearance statements are quoted", () => {
@@ -30,6 +30,20 @@ test("US person and export control statements are quoted", () => {
   hit("This role requires a U.S. Person as defined by export control regulations.");
   hit("The position is subject to ITAR restrictions on foreign nationals.");
   hit("To meet export control compliance requirements, a US Person is required.");
+});
+
+test("variants found in a second, larger sample", () => {
+  hit("This position requires access to U.S. export-controlled information.");
+  hit("Please note that this requirement applies only to citizens of the United States.");
+  hit("Current SCI/SAP access is required.");
+  hit("All applicants must be U.S. Persons as defined in ITAR 22 CFR 120.62.");
+  silent("Our Associate degree in Arts/Sciences or a related field is required.");
+  silent("Jacobs has a U.S. Personalized Paid Time Off policy for full-time employees.");
+  silent("Demonstrate corporate citizenship by following company directives and standards.");
+  silent("Experience with environmental clearance requirements for energy sites.");
+  silent("Notice: Employee Polygraph Protection Act.");
+  silent("Participate in security investigations and incident response activities.");
+  silent("You must meet the PA residency requirement for state employment.");
 });
 
 test("wording that looks similar but is not a requirement stays silent", () => {

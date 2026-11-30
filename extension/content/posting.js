@@ -4,7 +4,7 @@
 // Scope (decided with Mark): citizenship, clearance, US person / export control. Sponsorship, E-Verify,
 // OPT and generic "authorized to work" wording are deliberately NOT included.
 (function (root) {
-  var TRIGGER = /(?<!private )citizen(?!s\b)|\b(u\.?s\.?|american) citizens\b|\bbe (a )?citizens\b|(?<!medical |customs )clearance|\bsecret (security|level)|top secret|ts\/sci|polygraph|\bsci\b eligib|public trust|u\.?s\.? person|export control|\bITAR\b|access to (?<!un)classified|(?<!un)classified (information|material)|proof of[^.]{0,30}citizenship|residency requirement|security investigation|national security (position|clearance)/i;
+  var TRIGGER = /(?<!private )(?<!corporate )citizen(?!s\b)|\b(u\.?s\.?|american) citizens\b|\bbe (a )?citizens\b|citizens of the (united states|u\.?s\.?)|(?<!medical |customs |environmental )clearance|\bsecret (security|level)|top secret|\bts\/sci|\bsci\/sap|polygraph(?! protection)|\bsci\b eligib|public trust|\bu\.?s\.? persons?\b|export[- ]control|\bITAR\b|access to (?<!un)classified|(?<!un)classified (information|material)|proof of[^.]{0,30}citizenship|\bu\.?s\.? residency|(subject to|government|federal|favorable) (a )?security investigations?|national security (position|clearance)/i;
   // Equal-opportunity and pay-factor boilerplate often mentions citizenship or clearance without requiring either.
   var SKIP = /without regard|regardless of|discriminat|equal (employment )?opportunit|\bEEO\b|protected (class|veteran|status)|affirmative action|determined by|based on factors/i;
 
