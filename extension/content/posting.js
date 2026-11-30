@@ -20,9 +20,9 @@
     new RegExp("\\b(?:green card|permanent resident)s?(?: holders?)?\\s*(?:is |are )?(?:required|only)\\b", "i"),
     // security clearance
     new RegExp("\\bclearance\\b[^\\n]{0,30}\\b(?:required|needed|mandatory)\\b", "i"),
-    new RegExp("\\b(?:required|needed|must (?:have|hold|possess|obtain|maintain)|ability to (?:obtain|maintain|hold)|able to (?:obtain|maintain|hold)|eligible (?:for|to obtain)|active|current|interim)\\b[^\\n]{0,40}\\b" + CLEAR + " clearance", "i"),
+    new RegExp("\\b(?:required|needed|must (?:have|hold|possess|obtain|maintain)|ability to (?:obtain|maintain|hold)|able to (?:obtain|maintain|hold)|eligible (?:for|to obtain)|active|current|interim)\\b[^\\n]{0,80}\\b" + CLEAR + " clearance", "i"),
     new RegExp("\\brequires?\\b[^\\n]{0,60}\\b" + CLEAR + " clearance", "i"),
-    new RegExp("\\b(?:obtain|maintain|hold|possess)\\b[^\\n]{0,40}\\b" + CLEAR + " clearance", "i")
+    new RegExp("\\b(?:obtain|maintain|hold|possess)\\b[^\\n]{0,80}\\b" + CLEAR + " clearance", "i")
   ];
   // "Clearance required: None" and similar say the opposite of a requirement.
   var NEGATED = /clearance[^\\n]{0,20}\b(?:required|needed)\W{0,3}(?:none|no|n\/a)\b|\bno (?:security )?clearance\b|clearance (?:is )?not (?:required|needed)/i;

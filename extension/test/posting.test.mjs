@@ -40,6 +40,14 @@ test("security clearance statements are quoted", () => {
   hit("Obtain and maintain a Department of Defense security clearance.");
 });
 
+test("long agency names between the verb and the clearance are still found", () => {
+  hit("Ability to obtain and maintain a United States Government Department of Defense Security Clearance (active clearances preferred).");
+  hit("Must be able to obtain a Department of Energy L or Q-level security clearance.");
+  hit("Ability to obtain and maintain a U.S. Department of Homeland Security Top Secret clearance.");
+  hit("Must hold an active U.S. Department of War Secret clearance at the start of employment.");
+  hit("Applicants must be eligible to obtain a Department of State public trust clearance.");
+});
+
 test("look-alike wording stays silent", () => {
   silent("Embraces values and obligations beyond that of a private citizen including ethical duties.");
   silent("A portion of our profits is used to support Chickasaw citizens.");
