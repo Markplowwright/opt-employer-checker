@@ -37,7 +37,7 @@
       rec.shown = !!res;
       if (!res) { rec.ui.showBusy(); return; }
       var view = OptView.buildView(target.name, res);
-      rec.ui.show(view, function (btn) { OptUI.openPopup(view, btn, OptView.summary(view)); });
+      rec.ui.show(view, function (btn, which) { OptUI.openPopup(view, btn, OptView.summary(view), which); });
     }
   }
 

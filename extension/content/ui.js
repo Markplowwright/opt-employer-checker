@@ -106,12 +106,12 @@
         row.textContent = "";
         var t = TONES[view.tone] || TONES.none;
         var b1 = el("button", { class: "chip", title: view.eChip, "aria-label": view.eAria + ". Open details", style: "background:" + t[0] + ";color:" + t[1] }, [circleIcon(view.tone, 12), compact ? "E-Verify" : view.eChip]);
-        b1.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(b1); });
+        b1.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(b1, "everify"); });
         row.appendChild(b1);
         if (view.h1b.available) {
           var q = view.h1b.quiet;   // amber with the same exclamation icon as the E-Verify amber; the words stay on the chip
           var b2 = el("button", { class: q ? "chip" : "chip plain", title: view.h1b.chip, "aria-label": view.h1b.aria + ". Open details", style: q ? "background:" + TONES.warn[0] + ";color:" + TONES.warn[1] : "background:#e6edfa;color:#1b3a80" }, [q ? circleIcon("warn", 12) : null, compact ? view.h1b.mini : view.h1b.chip]);
-          b2.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(b2); });
+          b2.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(b2, "h1b"); });
           row.appendChild(b2);
         }
       }
@@ -152,6 +152,7 @@
     return el("div", { class: "sec" }, [t].concat(body));
   }
 
+  var refitHook = null;   // set by openPopup so a button inside the details can ask the popup to re-fit
   function detailsNode(v) {
     var d = el("div", { style: "display:flex;flex-direction:column;gap:14px" });
     if (v.tone !== "none" && v.tone !== "error") d.appendChild(el("div", { class: "tx", text: v.note }));   // none/error already show it above
@@ -159,9 +160,10 @@
     if (v.records.length) {
       // Long lists start collapsed: the first two rows (open ones first, newest first), the rest one click away,
       // so the H-1B section below is never pushed far down the card.
-      var SHOW_FIRST = 2, total = v.records.length;
+      var folded = v.records.filter(function (r) { return r.fold; }), shown = v.records.filter(function (r) { return !r.fold; });
+      var SHOW_FIRST = 2, total = shown.length;
       var list = el("div", { class: "recs" }), extra = [];
-      v.records.forEach(function (r, i) {
+      shown.forEach(function (r, i) {
         var tc = r.tone ? TONES[r.tone] : (r.open ? TONES.ok : TONES.ended);
         var row = el("div", { class: "rec" }, [
           el("div", null, [el("div", { class: "a", text: "Enrolled " + r.enrolled }), r.meta ? el("div", { class: "sm", text: r.meta }) : null]),
@@ -187,7 +189,25 @@
         });
         parts.push(more);
       }
-      d.appendChild(section("E-Verify enrollments", total + " on file", parts));
+      if (folded.length) {
+        // Old ended enrollments, while another one is open: one count button, then one plain note and one line each.
+        var fb = el("button", { class: "btn", "aria-expanded": "false" }), fbox = el("div"), fin = el("div", { style: "display:flex;flex-direction:column;gap:4px" });   // hidden goes on the plain wrapper: an inline display would override it
+        fbox.hidden = true; fbox.appendChild(fin);
+        fin.appendChild(el("div", { class: "sm", text: "They ended, but the open enrollment above is still active, so this name is listed as enrolled." }));
+        folded.forEach(function (r) {
+          var st = r.nStates > 3 ? r.nStates + " states" : (r.meta.split(" \u00b7 ")[0] || "");
+          fin.appendChild(el("div", { style: "display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#5a6472" }, [el("span", { text: r.enrolled + " to " + r.end }), el("span", { text: r.nStates ? st : "" })]));
+        });
+        var label = folded.length + " earlier " + (folded.length === 1 ? "enrollment" : "enrollments") + " (ended)";
+        var paintF = function (open) {
+          fb.setAttribute("aria-expanded", open ? "true" : "false"); fb.textContent = "";
+          fb.appendChild(document.createTextNode(label)); fb.appendChild(svg(open ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6", 14));
+        };
+        paintF(false);
+        fb.addEventListener("click", function () { var open = fb.getAttribute("aria-expanded") !== "true"; fbox.hidden = !open; paintF(open); if (refitHook) refitHook(); });
+        parts.push(fb, fbox);
+      }
+      d.appendChild(section("E-Verify enrollments", folded.length ? total + " open" : total + " on file", parts));
     }
     if (v.h1b.available) {
       var body = [];
@@ -201,14 +221,14 @@
         body.push(bars, labs);
       }
       body.push(el("div", { class: "sm", text: v.h1b.note }));
-      d.appendChild(section("H-1B petitions approved", v.h1b.scope || "exact name only", body));
+      var hs = section("H-1B petitions approved", v.h1b.scope || "exact name only", body); hs.setAttribute("data-sec", "h1b"); d.appendChild(hs);
     }
     if (v.staffing) d.appendChild(el("div", { class: "stf" }, [el("b", { text: "May be a staffing or consulting firm" }), el("div", { class: "tx", text: v.staffing })]));
     d.appendChild(el("div", { class: "sm", text: "Some E-Verify enrollments cover only federal-contract work." }));
     return d;
   }
 
-  function openPopup(view, anchor, summaryText) {
+  function openPopup(view, anchor, summaryText, which) {
     closePopup();
     var h = shadowHost(), toggleRefit = null;
     var pop = el("div", { class: "pop", role: "dialog", "aria-label": "Employer details for " + view.name });
@@ -301,12 +321,20 @@
     window.addEventListener("resize", onResize);
     var ro = typeof ResizeObserver === "function" ? new ResizeObserver(onResize) : null;
     if (ro) ro.observe(pop);
-    toggleRefit = onResize;
+    toggleRefit = onResize; refitHook = onResize;
 
     popup = { host: h.host, returnTo: anchor, cleanup: function () { window.removeEventListener("resize", onResize); if (ro) ro.disconnect(); } };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("mousedown", onOutside, true);
     closeBtn.focus();
+    // Opened from the H-1B chip: show the details and bring the H-1B section into view (the card is one card for both chips).
+    if (which === "h1b" && view.h1b && view.h1b.available && view.tone !== "error" && typeof toggle !== "undefined" && toggle) {
+      try {
+        toggle.click();
+        var hs = h.sr.querySelector("[data-sec=h1b]");
+        if (hs && hs.getBoundingClientRect) pop.scrollTop = Math.max(0, hs.getBoundingClientRect().top - pop.getBoundingClientRect().top + pop.scrollTop - hd.offsetHeight - 8);
+      } catch (e) { /* the card is still usable without the jump */ }
+    }
   }
 
   var api = { createChips: createChips, openPopup: openPopup, closePopup: closePopup, clampPos: clampPos };

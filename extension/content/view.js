@@ -21,14 +21,15 @@
     var anyOpen = recs.some(isOpen);
     return recs.map(function (r) {
       var meta = [];
-      if (r.s) meta.push(r.s.split(",").join(", "));
+      var sl = r.s ? r.s.split(",").map(function (x) { return x.trim(); }).filter(Boolean) : [];
+      if (sl.length) meta.push(sl.length > 3 ? sl.length + " states" : sl.join(", "));   // a long list is noise; 1 to 3 states are named
       if (r.z && SIZE[r.z]) meta.push(SIZE[r.z]);
       if (r.n && r.n !== head) meta.push('as "' + r.n + '"');
       if (r.u) meta.push("an earlier end date is also listed");
       var tag = !isOpen(r) ? "Ended " + r.t : (r.x ? "Ends " + r.x : "Open");
       var st = recState(r, dataDate), tone = st === "open" ? "ok" : st === "ended" ? (anyOpen ? "muted" : "ended") : "warn";   // an old ended record is just history when another enrollment is open
       if (dataDate && st === "unclear") tag = "Unclear";
-      return { enrolled: r.e || "", meta: meta.join(" · "), tag: tag, open: isOpen(r), tone: tone, state: st };
+      return { enrolled: r.e || "", meta: meta.join(" · "), tag: tag, open: isOpen(r), tone: tone, state: st, end: r.t || "", nStates: sl.length, fold: st === "ended" && anyOpen };   // fold: old history, hidden behind one button while another enrollment is open
     }).sort(function (a, b) { return a.open === b.open ? (a.enrolled < b.enrolled ? 1 : -1) : (a.open ? -1 : 1); });
   }
 

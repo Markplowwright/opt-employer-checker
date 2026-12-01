@@ -173,11 +173,21 @@ test("1.0.3 an old ended enrollment is muted history when another enrollment is 
   assert.deepEqual(allEnded.records.map((r) => r.tone), ["ended", "ended"]);   // nothing else is open: ended stays as it was
 });
 
-test("1.0.3 the full state list is shown, never cut with '+N'", () => {
-  const s = "AL,AZ,CA,CO,CT,DE,FL,GA,IA,IL,IN,MA,MD,MI,MN,MO,NC,NJ,NV,NY,OH,OK,OR,PA,SC,TN,TX,UT,VA,WA,WI";
-  const v = buildView("1-800 Flowers", f2("exact", [{ e: "2020-01-01", s }]));
-  assert.match(v.records[0].meta, /^AL, AZ, CA, .*, VA, WA, WI/); assert.doesNotMatch(v.records[0].meta, /\+\d/);
+test("1.0.3 state lists: 1 to 3 states are named, longer lists show a count", () => {
+  const big = "AL,AZ,CA,CO,CT,DE,FL,GA,IA,IL,IN,MA,MD,MI,MN,MO,NC,NJ,NV,NY,OH,OK,OR,PA,SC,TN,TX,UT,VA,WA,WI";
+  assert.match(buildView("1-800 Flowers", f2("exact", [{ e: "2020-01-01", s: big }])).records[0].meta, /^31 states/);
+  assert.match(buildView("Few", f2("exact", [{ e: "2020-01-01", s: "NJ,NY,TX" }])).records[0].meta, /^NJ, NY, TX/);
+  assert.match(buildView("Four", f2("exact", [{ e: "2020-01-01", s: "NJ,NY,TX,CA" }])).records[0].meta, /^4 states/);
 });
+
+test("1.0.3 old ended enrollments are marked fold only while another enrollment is open", () => {
+  const sf = buildView("Southern Farm Bureau Life Insurance Company", f2("exact", [{ e: "2018-06-13", s: "AR,FL,GA,KS" }, { e: "2014-03-27", t: "2021-08-27", s: "AL,AR,CO,FL" }]));
+  assert.deepEqual(sf.records.map((r) => [r.open, r.fold]), [[true, false], [false, true]]);
+  assert.equal(sf.records[1].end, "2021-08-27"); assert.equal(sf.records[1].nStates, 4);
+  const allEnded = buildView("Cognizant", f2("exact", [{ e: "2021-11-19", t: "2026-05-16" }, { e: "2007-11-08", t: "2016-01-07" }]));
+  assert.deepEqual(allEnded.records.map((r) => r.fold), [false, false]);
+});
+
 
 test("1.0.3 hiring-site line only when the open enrollments list one to three states (SMU case)", () => {
   const smu = buildView("Southern Methodist University", f2("exact", [{ e: "2025-05-07", z: "h", s: "TX" }, { e: "2009-09-23", t: "2020-10-21", z: "g", s: "NM,TX" }]));
