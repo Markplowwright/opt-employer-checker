@@ -71,7 +71,7 @@
     return { available: true, chip: chip, mini: mini, aria: aria, bars: bars, note: note, short: short, scope: "exact name only", quiet: quiet };
   }
 
-  var BRAND_NOTE = "Check that this is the employer you mean. Confirm the legal employer name on your offer letter or Form I-983.";
+  var BRAND_NOTE = "Confirm the legal employer name on your offer letter or Form I-983.";
   var LEGAL_NOTE = "This is a lead, not a confirmed match. Check the legal employer name on your offer letter or Form I-983.";
   var KIND_HEAD = {
     brand: function (n, dba, open) {
@@ -84,7 +84,7 @@
   };
 
   // Format-2 results (see lib/shards2.js). Green only for an exact name; everything else is a lead (purple).
-  function buildView2(name, result) {
+  function buildView2Core(name, result) {
     var meta = result.meta || {}, date = meta.data_date || "";
     if (result.unsupported) {
       return { name: name, key: "", tone: "error", chip: "Couldn\u2019t check", eChip: "E-Verify: couldn\u2019t check", eAria: "E-Verify: couldn\u2019t check this name",
@@ -110,12 +110,7 @@
         headline: "No match in our E-Verify data.",
         note: "Not found is not a verdict. Our data covers about " + (meta.coverage_pct || 77) + "% of E-Verify employers and the employer may use another legal name. Ask the employer for their E-Verify company ID." });
     }
-    if (kind === "brand") {
-      var dba = (recs[0] && recs[0].d) || name;
-      return Object.assign(base, { tone: "related", chip: "Brand match", eChip: "E-Verify: brand match", eAria: "E-Verify: found as the doing-business-as name of another legal name, not an exact legal-name match",
-        headline: KIND_HEAD.brand(legal, dba, recs.some(isOpen)), note: BRAND_NOTE });
-    }
-    if (kind !== "exact") {
+    if (kind !== "exact" && kind !== "brand") {
       var n = recs.length;
       return Object.assign(base, { tone: "related", chip: "Related name", eChip: "E-Verify: related name" + (n > 1 ? "s (" + n + ")" : ""),
         eAria: "E-Verify: a related name is enrolled, not an exact match", headline: KIND_HEAD[kind](legal), note: LEGAL_NOTE });
@@ -141,6 +136,18 @@
     return Object.assign(base, { tone: "ended", chip: "Enrollment ended", eChip: "E-Verify: this name ended", eAria: "E-Verify: enrollment under this exact name ended",
       headline: (recs.length === 1 ? "The only enrollment under this exact name ended " : "The latest enrollment under this exact name ended ") + lastEnd + ".",
       note: "Other legal entities of this employer may be enrolled, so check the legal employer name. Our data covers about " + (meta.coverage_pct || 77) + "% of E-Verify employers." });
+  }
+
+  // A brand (doing-business-as) match is judged like an exact name: green when open (the brand belongs to one employer or one company family,
+  // the build guarantees that), yellow when ended. Only the wording says it came in through the doing-business-as name.
+  function buildView2(name, result) {
+    var v = buildView2Core(name, result);
+    if (v.matchKind !== "brand") return v;
+    var recs = result.records || [], dba = (recs[0] && recs[0].d) || name;
+    v.headline = KIND_HEAD.brand(v.displayName, dba, v.tone !== "ended");
+    v.note = (v.note ? v.note + " " : "") + BRAND_NOTE;
+    v.eAria += " (listed under its doing-business-as name)";
+    return v;
   }
 
   function buildView(name, result) {

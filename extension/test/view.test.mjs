@@ -112,7 +112,7 @@ test("v2 any plain open record beats amber ones; ended-only is 'ended' with the 
 });
 
 test("v2 non-exact matches are purple, show the legal name and the legal-name note, never green", () => {
-  for (const kind of ["brand", "dots", "us", "paren", "part"]) {
+  for (const kind of ["dots", "us", "paren", "part"]) {   // a brand match is judged like an exact name since 1.0.3
     const v = buildView("Name", f2(kind, [{ e: "2020-01-01", n: "Legal Name Inc" }]));
     assert.equal(v.tone, "related", kind);
     assert.match(v.headline, /Legal Name Inc/);
@@ -123,7 +123,7 @@ test("v2 non-exact matches are purple, show the legal name and the legal-name no
 
 test("v2 related records show their OWN status (an ended record stays ended)", () => {
   const v = buildView("Capgemini", f2("brand", [{ e: "2020-01-01", t: "2022-01-01", n: "Capgemini America Inc" }]));
-  assert.equal(v.tone, "related"); assert.equal(v.records[0].tone, "ended");
+  assert.equal(v.tone, "ended"); assert.equal(v.records[0].tone, "ended");   // an ended brand enrollment is yellow like any ended name
 });
 
 test("v2 H-1B: shown for exact, dots and brand; for us/paren/part matches it is the related entry's, labeled as such", () => {
@@ -198,14 +198,15 @@ test("1.0.3 hiring-site line only when the open enrollments list one to three st
   assert.equal(buildView("Ended", f2("exact", [{ e: "2020-01-01", t: "2021-01-01", s: "TX" }])).statesNote, "");
 });
 
-test("1.0.3 brand match wording (Norm Ai / Nomos AI, Inc.): purple 'brand match', legal name, check-the-employer note", () => {
+test("1.0.3 brand match (Norm Ai / Nomos AI, Inc.): green like an exact name, wording names the legal employer, ended stays yellow", () => {
   const rec = { e: "2025-12-17", z: "e", s: "NY", d: "Norm Ai", n: "Nomos AI, Inc." };
   const v = buildView("Norm Ai", f2("brand", [rec], { entry: { n: "Norm Ai", r: [rec], b: 1 } }));
-  assert.equal(v.tone, "related"); assert.equal(v.eChip, "E-Verify: brand match"); assert.equal(v.chip, "Brand match");
+  assert.equal(v.tone, "ok"); assert.equal(v.eChip, "E-Verify: enrolled"); assert.equal(v.chip, "Enrolled"); assert.equal(v.matchKind, "brand");
   assert.equal(v.headline, "Enrolled under its legal name, Nomos AI, Inc., which lists \u201cNorm Ai\u201d as its doing-business-as name.");
-  assert.match(v.note, /^Check that this is the employer you mean\./); assert.match(v.note, /offer letter or Form I-983/);
+  assert.match(v.note, /An enrollment started 2025-12-17 is open\./); assert.match(v.note, /offer letter or Form I-983/);
   assert.equal(v.records[0].tone, "ok");
   const ended = buildView("Norm Ai", f2("brand", [{ ...rec, t: "2026-01-01" }]));
+  assert.equal(ended.tone, "ended");
   assert.match(ended.headline, /^Listed under its legal name, Nomos AI, Inc\., which lists .Norm Ai. as its doing-business-as name\. That enrollment has ended\.$/);
-  assert.notEqual(buildView("Name", f2("us", [{ e: "2020-01-01", n: "Legal Name Inc" }])).eChip, "E-Verify: brand match");   // other related kinds keep their own wording
+  assert.equal(buildView("Name", f2("us", [{ e: "2020-01-01", n: "Legal Name Inc" }])).tone, "related");   // other related kinds stay purple
 });
