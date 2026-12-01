@@ -18,17 +18,27 @@
   }
 
   function recordRows(recs, head, dataDate) {
+    var anyOpen = recs.some(isOpen);
     return recs.map(function (r) {
       var meta = [];
-      if (r.s) meta.push(r.s.split(",").length > 6 ? r.s.split(",").slice(0, 6).join(", ") + " +" + (r.s.split(",").length - 6) : r.s.split(",").join(", "));
+      if (r.s) meta.push(r.s.split(",").join(", "));
       if (r.z && SIZE[r.z]) meta.push(SIZE[r.z]);
       if (r.n && r.n !== head) meta.push('as "' + r.n + '"');
       if (r.u) meta.push("an earlier end date is also listed");
       var tag = !isOpen(r) ? "Ended " + r.t : (r.x ? "Ends " + r.x : "Open");
-      var st = recState(r, dataDate), tone = st === "open" ? "ok" : st === "ended" ? "ended" : "warn";
+      var st = recState(r, dataDate), tone = st === "open" ? "ok" : st === "ended" ? (anyOpen ? "muted" : "ended") : "warn";   // an old ended record is just history when another enrollment is open
       if (dataDate && st === "unclear") tag = "Unclear";
       return { enrolled: r.e || "", meta: meta.join(" · "), tag: tag, open: isOpen(r), tone: tone, state: st };
     }).sort(function (a, b) { return a.open === b.open ? (a.enrolled < b.enrolled ? 1 : -1) : (a.open ? -1 : 1); });
+  }
+
+  // "Hiring sites listed on this enrollment: TX." only when the open enrollments list a few states (1 to 3).
+  function statesNote(recs) {
+    var seen = {}, list = [];
+    recs.filter(isOpen).forEach(function (r) {
+      String(r.s || "").split(",").forEach(function (s) { s = s.trim(); if (s && !seen[s]) { seen[s] = 1; list.push(s); } });
+    });
+    return list.length >= 1 && list.length <= 3 ? "Hiring sites listed on this enrollment: " + list.join(", ") + "." : "";
   }
 
   function h1bView(entry, meta) {
@@ -46,18 +56,26 @@
     else if (fullN > 0) { chip = "H-1B: " + fmt(fullN) + " · FY" + full; aria = fmt(fullN) + (fullN === 1 ? " H-1B petition" : " H-1B petitions") + " approved in FY" + full; }
     else if (partN > 0) { chip = "H-1B: " + fmt(partN) + " · FY" + part + "*"; aria = fmt(partN) + (partN === 1 ? " H-1B petition" : " H-1B petitions") + " approved so far in FY" + part + ", a partial year"; }
     else { chip = "H-1B: 0 · FY" + full; aria = "No H-1B petitions approved in FY" + full; }
-    var all = 0; if (h) Object.keys(h).forEach(function (y) { all += h[y][0]; });
+    var all = 0, earlier = 0;
+    if (h) Object.keys(h).forEach(function (y) { all += h[y][0]; if (Number(y) < Number(full)) earlier += h[y][0]; });
+    // Amber: approvals in earlier years, none in the latest full year and none so far this year. Wording stays factual.
+    var quiet = !!h && fullN === 0 && partN === 0 && earlier > 0;
+    if (quiet) aria = "No H-1B petitions approved in FY" + full + ", after approvals in earlier years";
     var firstYear = h ? Math.min.apply(null, Object.keys(h).map(Number)) : null;
     var note = !h ? "No H-1B records under this exact name. Spelling variants are not merged."
-      : "All years since FY" + firstYear + ": " + fmt(all) + ". *FY" + part + " is partial.";
+      : (quiet ? "No approvals in the latest full year (FY" + full + ") under this exact name, after " + fmt(earlier) + " in earlier years. The employer may have stopped filing, or may file under another name. " : "")
+        + "All years since FY" + firstYear + ": " + fmt(all) + ". *FY" + part + " is partial.";
     var short = !h ? "" : fullN > 0 ? "H-1B FY" + full + ": " + fmt(fullN) : partN > 0 ? "H-1B FY" + part + "*: " + fmt(partN) : "H-1B FY" + full + ": 0";
     var mini = !h ? "H-1B 0" : fullN > 0 ? "H-1B " + fmt(fullN) : partN > 0 ? "H-1B " + fmt(partN) + "*" : "H-1B 0";
-    return { available: true, chip: chip, mini: mini, aria: aria, bars: bars, note: note, short: short, scope: "exact name only" };
+    return { available: true, chip: chip, mini: mini, aria: aria, bars: bars, note: note, short: short, scope: "exact name only", quiet: quiet };
   }
 
+  var BRAND_NOTE = "Check that this is the employer you mean. Confirm the legal employer name on your offer letter or Form I-983.";
   var LEGAL_NOTE = "This is a lead, not a confirmed match. Check the legal employer name on your offer letter or Form I-983.";
   var KIND_HEAD = {
-    brand: function (n) { return "Brand match: E-Verify lists this employer as \u201c" + n + "\u201d."; },
+    brand: function (n, dba, open) {
+      return (open ? "Enrolled under its legal name, " : "Listed under its legal name, ") + n + ", which lists \u201c" + dba + "\u201d as its doing-business-as name." + (open ? "" : " That enrollment has ended.");
+    },
     dots: function (n) { return "Same name apart from punctuation. E-Verify lists \u201c" + n + "\u201d."; },
     us: function (n) { return "Same name without \u201cUS\u201d. E-Verify lists \u201c" + n + "\u201d."; },
     paren: function (n) { return "Matched without, or inside, the brackets. E-Verify lists \u201c" + n + "\u201d."; },
@@ -85,11 +103,16 @@
     }
     var staffing = entry && entry.f && entry.f.length
       ? 'The name contains "' + entry.f[0] + '", a weak hint. A W-2 staffing employer can sign an I-983 only if it is enrolled and provides and supervises your training itself.' : "";
-    var base = { name: name, key: result.key, records: recordRows(recs, entry && entry.n, date), h1b: h1b, staffing: staffing, dataDate: date, displayName: legal, matchKind: kind };
+    var base = { name: name, key: result.key, records: recordRows(recs, entry && entry.n, date), h1b: h1b, staffing: staffing, dataDate: date, displayName: legal, matchKind: kind, statesNote: statesNote(recs) };
     if (!result.found) {
       return Object.assign(base, { tone: "none", chip: "Not found", eChip: "E-Verify: not found", eAria: "E-Verify: not found in our data",
         headline: "No match in our E-Verify data.",
         note: "Not found is not a verdict. Our data covers about " + (meta.coverage_pct || 77) + "% of E-Verify employers and the employer may use another legal name. Ask the employer for their E-Verify company ID." });
+    }
+    if (kind === "brand") {
+      var dba = (recs[0] && recs[0].d) || name;
+      return Object.assign(base, { tone: "related", chip: "Brand match", eChip: "E-Verify: brand match", eAria: "E-Verify: found as the doing-business-as name of another legal name, not an exact legal-name match",
+        headline: KIND_HEAD.brand(legal, dba, recs.some(isOpen)), note: BRAND_NOTE });
     }
     if (kind !== "exact") {
       var n = recs.length;

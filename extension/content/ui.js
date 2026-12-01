@@ -2,7 +2,7 @@
 // inside shadow roots so LinkedIn's styles cannot change how it looks and ours cannot leak into the page.
 (function (root) {
   var SVG = "http://www.w3.org/2000/svg";
-  var TONES = { ok: ["#e1f3e8", "#0d5c33"], ended: ["#fcefd2", "#7a4300"], none: ["#e9ecf0", "#3b4450"], error: ["#fbe3df", "#8a1f11"], busy: ["#eef1f5", "#5a6472"], warn: ["#fff1b8", "#5c4500"], related: ["#ece7fb", "#4b2a99"] };
+  var TONES = { ok: ["#e1f3e8", "#0d5c33"], ended: ["#fcefd2", "#7a4300"], none: ["#e9ecf0", "#3b4450"], error: ["#fbe3df", "#8a1f11"], busy: ["#eef1f5", "#5a6472"], warn: ["#fff1b8", "#5c4500"], related: ["#ece7fb", "#4b2a99"], muted: ["#e9ecf0", "#3b4450"] };
   var ICON = { ok: "M8 12.5l2.8 2.8L16 9.5", ended: "M12 7.5V12l3 2", none: "M8.5 12h7", error: "M12 7.5v5M12 15.8v.4", busy: "M8.5 12h7", warn: "M12 7.5v5M12 15.8v.4", related: "M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8z" };
   var SEARCH_URL = null; // set to the search page address when that page exists; the button stays hidden until then
 
@@ -109,7 +109,8 @@
         b1.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(b1); });
         row.appendChild(b1);
         if (view.h1b.available) {
-          var b2 = el("button", { class: "chip plain", title: view.h1b.chip, "aria-label": view.h1b.aria + ". Open details", style: "background:#e6edfa;color:#1b3a80" }, [compact ? view.h1b.mini : view.h1b.chip]);
+          var q = view.h1b.quiet;   // amber with the same exclamation icon as the E-Verify amber; the words stay on the chip
+          var b2 = el("button", { class: q ? "chip" : "chip plain", title: view.h1b.chip, "aria-label": view.h1b.aria + ". Open details", style: q ? "background:" + TONES.warn[0] + ";color:" + TONES.warn[1] : "background:#e6edfa;color:#1b3a80" }, [q ? circleIcon("warn", 12) : null, compact ? view.h1b.mini : view.h1b.chip]);
           b2.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(b2); });
           row.appendChild(b2);
         }
@@ -154,6 +155,7 @@
   function detailsNode(v) {
     var d = el("div", { style: "display:flex;flex-direction:column;gap:14px" });
     if (v.tone !== "none" && v.tone !== "error") d.appendChild(el("div", { class: "tx", text: v.note }));   // none/error already show it above
+    if (v.statesNote) d.appendChild(el("div", { class: "sm", text: v.statesNote }));
     if (v.records.length) {
       // Long lists start collapsed: the first two rows (open ones first, newest first), the rest one click away,
       // so the H-1B section below is never pushed far down the card.
