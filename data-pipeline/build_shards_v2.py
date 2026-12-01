@@ -20,38 +20,37 @@ import unicodedata
 from build_shards import all_prefixes, shard_prefix, write_shards
 from normalize_v2 import canon_key, strict_key
 
-GENERIC = {"group", "services", "service", "company", "holdings", "partners", "solutions", "systems", "global",
-           "international", "management", "financial", "health", "care", "center", "centre", "national", "american",
-           "america", "united", "states", "state", "of", "and", "the", "for", "inc", "llc", "corp", "ltd", "bank",
-           "capital", "advisors", "advisory", "consulting", "technologies", "technology", "industries", "enterprises",
-           "associates", "insurance", "medical", "hospital", "school", "university", "college", "staffing",
-           "logistics", "realty", "properties", "labs", "lab"}
 
 
 def _toks(s):
     return re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", s).lower()).split()
 
 
-def shares_distinctive_word(dba, legal):
-    a = {t for t in _toks(dba) if len(t) >= 3 and t not in GENERIC}
-    b = {t for t in _toks(legal) if len(t) >= 3 and t not in GENERIC}
-    return bool(a & b)
+def same_family(key, info):
+    """True when every employer sharing this brand has a legal name containing all of the brand's words
+    (Archer Aviation Inc and Archer Aviation Operating Corp for "archer"): one company, several legal entities."""
+    words = set(key.split())
+    if info["pairs"] and all(words <= set(_toks(legal)) for _d, legal in info["pairs"]):
+        return True
+    keys = sorted((k.split() for k in info["emp"]), key=len)          # one name is the start of every other
+    return all(k[:len(keys[0])] == keys[0] for k in keys[1:])
 
 
 def dba_guard(key, info, employer_keys):
-    """Return None if the brand key may be used, else the guard that blocked it (G1..G5)."""
+    """Return None if the brand key may be used, else the guard that blocked it.
+    Rule (2026-11-30): the key is the exact rule-E key of the DBA; no similarity, no shared-word test.
+    G1 a legal name always wins; G4 junk text; G2 too short; G3 the brand must belong to exactly ONE employer,
+    unless every sharing employer is the same company (same_family)."""
     t = key.split()
     if key in employer_keys:
-        return "G1"                                  # a legal name always wins
+        return "G1"
     if re.search(r"\d|@", key) or key.startswith("dba "):
         return "G4"
     first_of_emp = any(e.split()[:1] == t[:1] for e in info["emp"])
     if len(key) < 4 or (len(t) == 1 and len(key) < 6 and not first_of_emp):
         return "G2"
-    if len(info["emp"]) > 3:
+    if len(info["emp"]) > 1 and not same_family(key, info):
         return "G3"
-    if not any(shares_distinctive_word(d, legal) for d, legal in info["pairs"]):
-        return "G5"
     return None
 
 
@@ -98,11 +97,14 @@ def regroup(path, stats):
 def add_brands(entries, dba, stats):
     kept = 0
     blocked = collections.Counter()
+    samples = collections.defaultdict(list)       # 20 examples per guard, so a guard that eats real brands is visible
     employer_keys = set(entries)
     for kd, info in dba.items():
         g = dba_guard(kd, info, employer_keys)
         if g:
             blocked[g] += 1
+            if len(samples[g]) < 20:
+                samples[g].append(list(info["pairs"][0]))
             continue
         recs = []
         for d, r in info["recs"]:
@@ -118,6 +120,7 @@ def add_brands(entries, dba, stats):
         kept += 1
     stats["brand_entries"] = kept
     stats["brand_blocked"] = dict(blocked)
+    stats["brand_block_samples"] = dict(samples)
 
 
 def h1b_v2(h1b):
@@ -170,7 +173,7 @@ def main(build_dir, out_dir, h1b_dir=None, report=None):
         json.dump(meta, f, indent=2, ensure_ascii=False)
     print("format 2 | shards:", meta["shards"], "keys:", meta["name_keys"], "raw MB:", round(meta["raw_bytes"] / 1e6, 1),
           "largest KB:", round(meta["largest_shard_raw_bytes"] / 1e3, 1))
-    print("stats:", dict(stats))
+    print("stats:", {k: v for k, v in stats.items() if k != "brand_block_samples"})
     if report:
         with open(report, "w") as f:
             json.dump({"meta": meta, "stats": dict(stats)}, f, indent=1)
