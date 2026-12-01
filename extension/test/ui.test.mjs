@@ -70,3 +70,96 @@ test("popup details: more than two enrollments show two rows and a 'Show all N' 
   assert.ok(![...sr2.querySelectorAll("button.btn")].some((b) => /Show all/.test(b.textContent)));
   OptUI.closePopup();
 });
+
+// ---- 1.0.3: amber H-1B chip and the hiring-site line (real DOM via linkedom) ----
+test("1.0.3 quiet H-1B chip is amber with the exclamation icon and its words; a normal one is blue without an icon", async () => {
+  const { parseHTML } = await import("linkedom");
+  const { document, window } = parseHTML("<html><body></body></html>");
+  Object.assign(globalThis, { document, window });
+  window.innerWidth = 1200; window.innerHeight = 800;
+  const { createRequire } = await import("node:module");
+  const OptUI = createRequire(import.meta.url)("../content/ui.js");
+  const base = { name: "X", key: "x", tone: "ok", chip: "Enrolled", eChip: "E-Verify: enrolled", eAria: "E-Verify: enrolled", headline: "h", note: "n", records: [], staffing: "", dataDate: "2026-11-13" };
+  const h1b = (quiet) => ({ available: true, chip: "H-1B: 0 · FY2025", mini: "H-1B 0", aria: "a", bars: [], note: "note", short: "", scope: "exact name only", quiet });
+  for (const compact of [false, true]) {
+    for (const quiet of [true, false]) {
+      const chips = OptUI.createChips(compact); document.body.appendChild(chips.host);
+      chips.show({ ...base, h1b: h1b(quiet) }, () => {});
+      const btns = chips.host.shadowRoot.querySelectorAll("button.chip");
+      const b = btns[1];
+      assert.match(b.textContent, compact ? /H-1B 0/ : /H-1B: 0 · FY2025/);
+      assert.equal(!!b.querySelector("svg"), quiet, "icon only when quiet");
+      assert.match(b.getAttribute("style"), quiet ? /#fff1b8/ : /#e6edfa/);
+    }
+  }
+});
+
+test("1.0.3 details show the hiring-site line and a muted tag for an old ended enrollment", async () => {
+  const { parseHTML } = await import("linkedom");
+  const { document, window } = parseHTML("<html><body><button id=a>x</button></body></html>");
+  Object.assign(globalThis, { document, window });
+  window.innerWidth = 1200; window.innerHeight = 800;
+  const { createRequire } = await import("node:module");
+  const OptUI = createRequire(import.meta.url)("../content/ui.js");
+  const view = { name: "SMU", key: "smu", tone: "ok", chip: "Enrolled", eChip: "E-Verify: enrolled", eAria: "x", headline: "Enrolled.", note: "An enrollment started 2025-05-07 is open.",
+    statesNote: "Hiring sites listed on this enrollment: TX.",
+    records: [{ enrolled: "2025-05-07", meta: "TX", tag: "Open", open: true, tone: "ok", state: "open" }, { enrolled: "2009-09-23", meta: "NM, TX", tag: "Ended 2020-10-21", open: false, tone: "muted", state: "ended" }],
+    h1b: { available: false }, staffing: "", dataDate: "2026-11-13" };
+  const anchor = document.getElementById("a"); anchor.getBoundingClientRect = () => ({ left: 10, right: 50, top: 10, bottom: 30 });
+  OptUI.openPopup(view, anchor, "");
+  const sr = [...document.body.children].find((c) => c.shadowRoot).shadowRoot;
+  sr.querySelector("button.btn").click();
+  const text = sr.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  assert.match(text, /Hiring sites listed on this enrollment: TX\./);
+  const tags = [...sr.querySelectorAll(".tag")];
+  assert.match(tags[1].getAttribute("style"), /#e9ecf0/);   // gray, not the yellow of an ended-only name
+  OptUI.closePopup();
+});
+
+test("1.0.3 folded ended enrollments: open rows only, one count button, then the note and one line each", async () => {
+  const { parseHTML } = await import("linkedom");
+  const { document, window } = parseHTML("<html><body><button id=a>x</button></body></html>");
+  Object.assign(globalThis, { document, window }); window.innerWidth = 1200; window.innerHeight = 800;
+  const { createRequire } = await import("node:module");
+  const OptUI = createRequire(import.meta.url)("../content/ui.js");
+  const row = (e, o, extra = {}) => ({ enrolled: e, meta: "11 states", tag: o ? "Open" : "Ended", open: o, tone: o ? "ok" : "muted", state: o ? "open" : "ended", ...extra });
+  const view = { name: "SFB", key: "sfb", tone: "ok", chip: "Enrolled", eChip: "E-Verify: enrolled", eAria: "x", headline: "Enrolled.", note: "n", statesNote: "",
+    records: [row("2018-06-13", true), row("2014-03-27", false, { fold: true, end: "2021-08-27", nStates: 12 }), row("2013-03-27", false, { fold: true, end: "2020-08-27", nStates: 2, meta: "NJ, NY" })],
+    h1b: { available: false }, staffing: "", dataDate: "2026-11-13" };
+  const anchor = document.getElementById("a"); anchor.getBoundingClientRect = () => ({ left: 10, right: 50, top: 10, bottom: 30 });
+  OptUI.openPopup(view, anchor, "");
+  const sr = [...document.body.children].find((c) => c.shadowRoot).shadowRoot;
+  sr.querySelector("button.btn").click();
+  const text = () => sr.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  assert.equal(sr.querySelectorAll(".rec").length, 1);
+  assert.match(text(), /1 open/); assert.match(text(), /2 earlier enrollments \(ended\)/);
+  const fb = [...sr.querySelectorAll("button.btn")].find((b) => /earlier enrollments/.test(b.textContent));
+  const box = fb.nextSibling; assert.equal(box.hidden, true);
+  assert.equal(box.getAttribute("style"), null);   // an inline display on the hidden box would keep it visible in a real browser
+  fb.click(); assert.equal(box.hidden, false);
+  assert.match(box.textContent, /They ended, but the open enrollment above is still active, so this name is listed as enrolled\./);
+  assert.match(box.textContent, /2014-03-27 to 2021-08-27/); assert.match(box.textContent, /12 states/); assert.match(box.textContent, /NJ, NY/);
+  OptUI.closePopup();
+});
+
+test("1.0.3 the H-1B chip opens the card with details shown; the E-Verify chip opens it as before", async () => {
+  const { parseHTML } = await import("linkedom");
+  const { document, window } = parseHTML("<html><body><button id=a>x</button></body></html>");
+  Object.assign(globalThis, { document, window }); window.innerWidth = 1200; window.innerHeight = 800;
+  const { createRequire } = await import("node:module");
+  const OptUI = createRequire(import.meta.url)("../content/ui.js");
+  const view = { name: "X", key: "x", tone: "ok", chip: "Enrolled", eChip: "E-Verify: enrolled", eAria: "x", headline: "h", note: "n", statesNote: "", records: [],
+    h1b: { available: true, chip: "H-1B: 5 · FY2025", mini: "H-1B 5", aria: "a", bars: [{ label: "FY2025", value: 5, partial: false }], note: "note", short: "", scope: "exact name only", quiet: false }, staffing: "", dataDate: "2026-11-13" };
+  const anchor = document.getElementById("a"); anchor.getBoundingClientRect = () => ({ left: 10, right: 50, top: 10, bottom: 30 });
+  OptUI.openPopup(view, anchor, "", "everify");
+  let sr = [...document.body.children].find((c) => c.shadowRoot).shadowRoot;
+  assert.equal(sr.querySelector("[data-sec=h1b]"), null);                       // details still closed
+  OptUI.openPopup(view, anchor, "", "h1b");
+  sr = [...document.body.children].find((c) => c.shadowRoot).shadowRoot;
+  assert.ok(sr.querySelector("[data-sec=h1b]"));                                // details open, H-1B section present
+  OptUI.closePopup();
+  OptUI.openPopup({ ...view, h1b: { available: false } }, anchor, "", "h1b");  // no H-1B data: nothing to jump to, nothing breaks
+  sr = [...document.body.children].find((c) => c.shadowRoot).shadowRoot;
+  assert.equal(sr.querySelector("[data-sec=h1b]"), null);
+  OptUI.closePopup();
+});

@@ -26,8 +26,9 @@ Click a chip for the details: enrollment dates, a few years of H-1B history, the
 
 ## Rules the extension follows
 
-- **Green only for an exact name match** after normalizing (case, accents, punctuation, "&" and "and", "The", trailing Inc/LLC and similar). Anything else is a lead and is shown **purple** with the legal name: a brand (DBA) match, a name that differs only by punctuation, a match without a trailing "US", a match without or inside brackets, or one part of a name split at a comma. A related name's own status is shown, never copied to another company.
-- **Amber** means enrolled but look closer: the dashboard lists an end date that is still in the future, or the record says open although an end date has passed.
+- **Green only for an exact name match** after normalizing (case, accents, punctuation, "&" and "and", "The", trailing Inc/LLC and similar), or for a brand (doing-business-as) name that E-Verify lists for one employer only; the panel then names the legal employer. A DBA listed by two or more unrelated employers is not matched. Anything else is a lead and is shown **purple** with the legal name: a name that differs only by punctuation, a match without a trailing "US", a match without or inside brackets, or one part of a name split at a comma. A related name's own status is shown, never copied to another company.
+- **Amber H-1B chip** means this exact name had approvals in earlier years but none in the latest full fiscal year. It is a prompt to look closer, not a verdict: the employer may have stopped filing or may file under another name.
+- **Amber** (E-Verify) means enrolled but look closer: the dashboard lists an end date that is still in the future, or the record says open although an end date has passed.
 - "Not found" and "couldn't check" are always shown as such, never as a "no".
 - The data date and a source link are always visible.
 - Some E-Verify enrollments cover only federal-contract work, and the panel says so.

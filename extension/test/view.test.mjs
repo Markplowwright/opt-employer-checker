@@ -112,7 +112,7 @@ test("v2 any plain open record beats amber ones; ended-only is 'ended' with the 
 });
 
 test("v2 non-exact matches are purple, show the legal name and the legal-name note, never green", () => {
-  for (const kind of ["brand", "dots", "us", "paren", "part"]) {
+  for (const kind of ["dots", "us", "paren", "part"]) {   // a brand match is judged like an exact name since 1.0.3
     const v = buildView("Name", f2(kind, [{ e: "2020-01-01", n: "Legal Name Inc" }]));
     assert.equal(v.tone, "related", kind);
     assert.match(v.headline, /Legal Name Inc/);
@@ -123,7 +123,7 @@ test("v2 non-exact matches are purple, show the legal name and the legal-name no
 
 test("v2 related records show their OWN status (an ended record stays ended)", () => {
   const v = buildView("Capgemini", f2("brand", [{ e: "2020-01-01", t: "2022-01-01", n: "Capgemini America Inc" }]));
-  assert.equal(v.tone, "related"); assert.equal(v.records[0].tone, "ended");
+  assert.equal(v.tone, "ended"); assert.equal(v.records[0].tone, "ended");   // an ended brand enrollment is yellow like any ended name
 });
 
 test("v2 H-1B: shown for exact, dots and brand; for us/paren/part matches it is the related entry's, labeled as such", () => {
@@ -147,4 +147,67 @@ test("v2 not found is not a verdict; H-1B-only company still shows its H-1B", ()
 test("v2 a name with no usable letters is 'couldn't check', never 'not found'", () => {
   const v = buildView("株式会社ソニー", { unsupported: true, key: "", meta: META2 });
   assert.equal(v.tone, "error"); assert.equal(v.chip, "Couldn’t check"); assert.doesNotMatch(v.headline + v.note, /Not found/);
+});
+
+// ---- 1.0.3: amber H-1B chip, gray ended rows, full state lists, hiring-site line, brand wording ----
+test("1.0.3 amber H-1B: approvals in earlier years but zero in the latest full year (and none so far this year)", () => {
+  const e = (h) => ({ n: "Quiet Co", r: [{ e: "2020-01-01" }], h });
+  const v = buildView("Quiet Co", found(e({ 2023: [40, 0], 2024: [12, 0], 2025: [0, 0], 2026: [0, 0] })));
+  assert.equal(v.h1b.quiet, true); assert.equal(v.h1b.chip, "H-1B: 0 · FY2025");
+  assert.match(v.h1b.note, /No approvals in the latest full year \(FY2025\).*after 52 in earlier years/);
+  assert.match(v.h1b.aria, /after approvals in earlier years/);
+  assert.doesNotMatch(v.h1b.note + v.h1b.aria, /does not sponsor|new hires/i);
+  assert.equal(buildView("Quiet Co", found(e({ 2024: [12, 0], 2025: [0, 0], 2026: [3, 0] }))).h1b.quiet, false);   // approvals so far this year
+  assert.equal(buildView("Quiet Co", found(e({ 2024: [12, 0], 2025: [5, 0] }))).h1b.quiet, false);                    // approvals in the latest full year
+  assert.equal(buildView("Quiet Co", found(e({ 2025: [0, 2] }))).h1b.quiet, false);                                   // never any approvals
+  assert.equal(buildView("Quiet Co", found({ n: "Quiet Co", r: [{ e: "2020-01-01" }] })).h1b.quiet, false);          // no H-1B records at all
+});
+
+test("1.0.3 an old ended enrollment is muted history when another enrollment is open (Southern Farm Bureau Life)", () => {
+  const v = buildView("Southern Farm Bureau Life Insurance Company", { found: true, matchKind: "exact", key: "k", meta: META2,
+    entry: { n: "Southern Farm Bureau Life Insurance Company", r: [] },
+    records: [{ e: "2018-06-13", z: "f", s: "AR,FL,GA,KS,KY,LA,MS,NC,SC,TX,VA" }, { e: "2014-03-27", t: "2021-08-27", z: "f", s: "AL,AR,CO,FL,GA,KY,LA,MS,NC,SC,TX,VA" }], h1b: null });
+  assert.equal(v.tone, "ok");
+  assert.deepEqual(v.records.map((r) => [r.tag, r.tone]), [["Open", "ok"], ["Ended 2021-08-27", "muted"]]);
+  const allEnded = buildView("Cognizant", f2("exact", [{ e: "2021-11-19", t: "2026-05-16" }, { e: "2007-11-08", t: "2016-01-07" }]));
+  assert.deepEqual(allEnded.records.map((r) => r.tone), ["ended", "ended"]);   // nothing else is open: ended stays as it was
+});
+
+test("1.0.3 state lists: 1 to 3 states are named, longer lists show a count", () => {
+  const big = "AL,AZ,CA,CO,CT,DE,FL,GA,IA,IL,IN,MA,MD,MI,MN,MO,NC,NJ,NV,NY,OH,OK,OR,PA,SC,TN,TX,UT,VA,WA,WI";
+  assert.match(buildView("1-800 Flowers", f2("exact", [{ e: "2020-01-01", s: big }])).records[0].meta, /^31 states/);
+  assert.match(buildView("Few", f2("exact", [{ e: "2020-01-01", s: "NJ,NY,TX" }])).records[0].meta, /^NJ, NY, TX/);
+  assert.match(buildView("Four", f2("exact", [{ e: "2020-01-01", s: "NJ,NY,TX,CA" }])).records[0].meta, /^4 states/);
+});
+
+test("1.0.3 old ended enrollments are marked fold only while another enrollment is open", () => {
+  const sf = buildView("Southern Farm Bureau Life Insurance Company", f2("exact", [{ e: "2018-06-13", s: "AR,FL,GA,KS" }, { e: "2014-03-27", t: "2021-08-27", s: "AL,AR,CO,FL" }]));
+  assert.deepEqual(sf.records.map((r) => [r.open, r.fold]), [[true, false], [false, true]]);
+  assert.equal(sf.records[1].end, "2021-08-27"); assert.equal(sf.records[1].nStates, 4);
+  const allEnded = buildView("Cognizant", f2("exact", [{ e: "2021-11-19", t: "2026-05-16" }, { e: "2007-11-08", t: "2016-01-07" }]));
+  assert.deepEqual(allEnded.records.map((r) => r.fold), [false, false]);
+});
+
+
+test("1.0.3 hiring-site line only when the open enrollments list one to three states (SMU case)", () => {
+  const smu = buildView("Southern Methodist University", f2("exact", [{ e: "2025-05-07", z: "h", s: "TX" }, { e: "2009-09-23", t: "2020-10-21", z: "g", s: "NM,TX" }]));
+  assert.equal(smu.statesNote, "Hiring sites listed on this enrollment: TX.");          // the ended record's NM is history, not listed
+  assert.equal(buildView("Two", f2("exact", [{ e: "2020-01-01", s: "NY" }, { e: "2021-01-01", s: "NJ,NY" }])).statesNote, "Hiring sites listed on this enrollment: NY, NJ.");
+  assert.equal(buildView("Many", f2("exact", [{ e: "2020-01-01", s: "AR,FL,GA,KS,KY,LA,MS,NC,SC,TX,VA" }])).statesNote, "");
+  assert.equal(buildView("None", f2("exact", [{ e: "2020-01-01" }])).statesNote, "");
+  assert.equal(buildView("Ended", f2("exact", [{ e: "2020-01-01", t: "2021-01-01", s: "TX" }])).statesNote, "");
+});
+
+test("1.0.3 brand match (Norm Ai / Nomos AI, Inc.): green like an exact name, the legal name once under the title, ended stays yellow", () => {
+  const rec = { e: "2025-12-17", z: "e", s: "NY", d: "Norm Ai", n: "Nomos AI, Inc." };
+  const v = buildView("Norm Ai", f2("brand", [rec], { entry: { n: "Norm Ai", r: [rec], b: 1 } }));
+  assert.equal(v.tone, "ok"); assert.equal(v.eChip, "E-Verify: enrolled"); assert.equal(v.chip, "Enrolled"); assert.equal(v.matchKind, "brand");
+  assert.equal(v.headline, "Enrolled, no end date listed.");                    // same as any exact match
+  assert.equal(v.subline, "Legal name: Nomos AI, Inc.");
+  assert.match(v.note, /An enrollment started 2025-12-17 is open\./); assert.match(v.note, /offer letter or Form I-983/);
+  assert.equal(v.records[0].tone, "ok"); assert.doesNotMatch(v.records[0].meta, /Nomos/);   // the legal name is under the title, not repeated in the row
+  const ended = buildView("Norm Ai", f2("brand", [{ ...rec, t: "2026-01-01" }]));
+  assert.equal(ended.tone, "ended"); assert.equal(ended.subline, "Legal name: Nomos AI, Inc.");
+  assert.equal(buildView("Name", f2("us", [{ e: "2020-01-01", n: "Legal Name Inc" }])).tone, "related");   // other related kinds stay purple
+  assert.equal(buildView("Legal Name Inc", f2("exact", [{ e: "2020-01-01" }])).subline, undefined);          // exact matches keep "Exact name match"
 });
