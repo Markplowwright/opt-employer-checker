@@ -106,6 +106,9 @@ jobs:
                 and size < 600 * 1000 * 1000)       # well under GitHub's 1 GB limit; raise on purpose, not by accident
           sys.exit(0 if ok else 1)
           PY
+      - name: Golden lookups (names that must keep their result)
+        working-directory: data-pipeline
+        run: python check_golden.py ../build/index.ndjson.gz
       - name: Add the About page, the speed-test page and the lookup code it uses
         run: |
           cp site/index.html site/speedtest.html site/icon.svg site/favicon-32.png _site/

@@ -97,11 +97,14 @@ def regroup(path, stats):
 def add_brands(entries, dba, stats):
     kept = 0
     blocked = collections.Counter()
+    samples = collections.defaultdict(list)       # 20 examples per guard, so a guard that eats real brands is visible
     employer_keys = set(entries)
     for kd, info in dba.items():
         g = dba_guard(kd, info, employer_keys)
         if g:
             blocked[g] += 1
+            if len(samples[g]) < 20:
+                samples[g].append(list(info["pairs"][0]))
             continue
         recs = []
         for d, r in info["recs"]:
@@ -117,6 +120,7 @@ def add_brands(entries, dba, stats):
         kept += 1
     stats["brand_entries"] = kept
     stats["brand_blocked"] = dict(blocked)
+    stats["brand_block_samples"] = dict(samples)
 
 
 def h1b_v2(h1b):
@@ -169,7 +173,7 @@ def main(build_dir, out_dir, h1b_dir=None, report=None):
         json.dump(meta, f, indent=2, ensure_ascii=False)
     print("format 2 | shards:", meta["shards"], "keys:", meta["name_keys"], "raw MB:", round(meta["raw_bytes"] / 1e6, 1),
           "largest KB:", round(meta["largest_shard_raw_bytes"] / 1e3, 1))
-    print("stats:", dict(stats))
+    print("stats:", {k: v for k, v in stats.items() if k != "brand_block_samples"})
     if report:
         with open(report, "w") as f:
             json.dump({"meta": meta, "stats": dict(stats)}, f, indent=1)
