@@ -198,15 +198,16 @@ test("1.0.3 hiring-site line only when the open enrollments list one to three st
   assert.equal(buildView("Ended", f2("exact", [{ e: "2020-01-01", t: "2021-01-01", s: "TX" }])).statesNote, "");
 });
 
-test("1.0.3 brand match (Norm Ai / Nomos AI, Inc.): green like an exact name, wording names the legal employer, ended stays yellow", () => {
+test("1.0.3 brand match (Norm Ai / Nomos AI, Inc.): green like an exact name, the legal name once under the title, ended stays yellow", () => {
   const rec = { e: "2025-12-17", z: "e", s: "NY", d: "Norm Ai", n: "Nomos AI, Inc." };
   const v = buildView("Norm Ai", f2("brand", [rec], { entry: { n: "Norm Ai", r: [rec], b: 1 } }));
   assert.equal(v.tone, "ok"); assert.equal(v.eChip, "E-Verify: enrolled"); assert.equal(v.chip, "Enrolled"); assert.equal(v.matchKind, "brand");
-  assert.equal(v.headline, "Enrolled under its legal name, Nomos AI, Inc., which lists \u201cNorm Ai\u201d as its doing-business-as name.");
+  assert.equal(v.headline, "Enrolled, no end date listed.");                    // same as any exact match
+  assert.equal(v.subline, "Legal name: Nomos AI, Inc.");
   assert.match(v.note, /An enrollment started 2025-12-17 is open\./); assert.match(v.note, /offer letter or Form I-983/);
-  assert.equal(v.records[0].tone, "ok");
+  assert.equal(v.records[0].tone, "ok"); assert.doesNotMatch(v.records[0].meta, /Nomos/);   // the legal name is under the title, not repeated in the row
   const ended = buildView("Norm Ai", f2("brand", [{ ...rec, t: "2026-01-01" }]));
-  assert.equal(ended.tone, "ended");
-  assert.match(ended.headline, /^Listed under its legal name, Nomos AI, Inc\., which lists .Norm Ai. as its doing-business-as name\. That enrollment has ended\.$/);
+  assert.equal(ended.tone, "ended"); assert.equal(ended.subline, "Legal name: Nomos AI, Inc.");
   assert.equal(buildView("Name", f2("us", [{ e: "2020-01-01", n: "Legal Name Inc" }])).tone, "related");   // other related kinds stay purple
+  assert.equal(buildView("Legal Name Inc", f2("exact", [{ e: "2020-01-01" }])).subline, undefined);          // exact matches keep "Exact name match"
 });

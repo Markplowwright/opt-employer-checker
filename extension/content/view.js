@@ -104,7 +104,7 @@
     }
     var staffing = entry && entry.f && entry.f.length
       ? 'The name contains "' + entry.f[0] + '", a weak hint. A W-2 staffing employer can sign an I-983 only if it is enrolled and provides and supervises your training itself.' : "";
-    var base = { name: name, key: result.key, records: recordRows(recs, entry && entry.n, date), h1b: h1b, staffing: staffing, dataDate: date, displayName: legal, matchKind: kind, statesNote: statesNote(recs) };
+    var base = { name: name, key: result.key, records: recordRows(recs, kind === "brand" ? legal : entry && entry.n, date), h1b: h1b, staffing: staffing, dataDate: date, displayName: legal, matchKind: kind, statesNote: statesNote(recs) };
     if (!result.found) {
       return Object.assign(base, { tone: "none", chip: "Not found", eChip: "E-Verify: not found", eAria: "E-Verify: not found in our data",
         headline: "No match in our E-Verify data.",
@@ -143,8 +143,7 @@
   function buildView2(name, result) {
     var v = buildView2Core(name, result);
     if (v.matchKind !== "brand") return v;
-    var recs = result.records || [], dba = (recs[0] && recs[0].d) || name;
-    v.headline = KIND_HEAD.brand(v.displayName, dba, v.tone !== "ended");
+    v.subline = "Legal name: " + v.displayName;   // shown once under the title; the headline stays the same as for any exact match
     v.note = (v.note ? v.note + " " : "") + BRAND_NOTE;
     v.eAria += " (listed under its doing-business-as name)";
     return v;

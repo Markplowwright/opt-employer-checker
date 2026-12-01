@@ -241,7 +241,7 @@
     body.appendChild(el("div", { style: "display:flex;flex-direction:column;gap:4px" }, [
       el("div", { class: "lbl", text: "Employer on this page" }),
       el("div", { class: "emp", text: view.name }),
-      el("div", { class: "sm", text: (view.tone === "none" || view.tone === "error" ? "Searched for: " : view.tone === "related" ? "Closest match: " : view.matchKind === "brand" ? "Listed as a doing-business-as name: " : "Exact name match: ") + view.key })
+      el("div", { class: "sm", text: view.subline ? view.subline : (view.tone === "none" || view.tone === "error" ? "Searched for: " : view.tone === "related" ? "Closest match: " : "Exact name match: ") + view.key })
     ]));
     var vb = el("div", { style: "display:flex;flex-direction:column;gap:8px" }, [
       el("div", { class: "vchip", style: "background:" + t[0] + ";color:" + t[1] }, [circleIcon(view.tone, 16), view.chip]),
