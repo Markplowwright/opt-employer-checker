@@ -1,0 +1,14 @@
+{
+  "_note": "Names seen on real job boards and the result we expect from the format-2 build. legal = exact legal-name entry; brand = found only as a doing-business-as name; none = not found. Add every employer that looks wrong or surprising.",
+  "Norm Ai": "brand",
+  "Padlet": "brand",
+  "Scotiabank": "brand",
+  "Rippling": "brand",
+  "Capgemini": "brand",
+  "Tyson Eye": "brand",
+  "Sola": "none",
+  "Morrison Foerster": "legal",
+  "Zachry Group": "legal",
+  "Amazon": "legal",
+  "Kingswood U.S.": "legal"
+}

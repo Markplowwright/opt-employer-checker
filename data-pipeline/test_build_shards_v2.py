@@ -54,13 +54,46 @@ class BuildV2(unittest.TestCase):
 
     def test_brand_entry_and_guards(self):
         legal = line("Capgemini America Inc", [{"e": "2020-01-01", "d": "Capgemini"}])
-        junk = line("Acme Holdings LLC", [{"e": "2020-01-01", "d": "Soldier"}])          # shares no word with the legal name -> G5
+        short = line("Acme Holdings LLC", [{"e": "2020-01-01", "d": "Abc"}])             # under 4 letters -> G2
         digits = line("Foo Bar LLC", [{"e": "2020-01-01", "d": "Foo Bar 12345"}])        # digits -> G4 (also same key as legal)
         own = line("Beta LLC", [{"e": "2020-01-01", "d": "Capgemini Beta"}])
-        _, e = build([legal, junk, digits, own])
+        _, e = build([legal, short, digits, own])
         self.assertTrue(e["capgemini"]["b"])
         self.assertEqual(e["capgemini"]["r"][0]["n"], "Capgemini America Inc")
-        self.assertNotIn("soldier", e)
+        self.assertNotIn("abc", e)
+
+    def test_exact_unique_brand_with_unrelated_legal_name(self):
+        _, e = build([line("Nomos AI, Inc.", [{"e": "2025-12-17", "d": "Norm Ai", "s": "NY"}])])
+        self.assertTrue(e["norm ai"]["b"])
+        self.assertEqual(e["norm ai"]["r"][0]["n"], "Nomos AI, Inc.")
+
+    def test_brand_shared_by_unrelated_employers_is_dropped(self):
+        a = line("School Of Leadership Afghanistan Inc.", [{"e": "2025-05-30", "d": "Sola"}])
+        b = line("Sola Solutions Inc", [{"e": "2025-12-04", "d": "Sola"}])
+        _, e = build([a, b])
+        self.assertNotIn("sola", e)
+
+    def test_brand_shared_by_one_family_is_kept(self):
+        a = line("Archer Aviation Inc", [{"e": "2024-01-01", "d": "Archer"}])
+        b = line("Archer Aviation Operating Corp", [{"e": "2024-02-01", "d": "Archer"}])
+        _, e = build([a, b])
+        self.assertTrue(e["archer"]["b"])
+        self.assertEqual(len(e["archer"]["r"]), 2)
+
+    def test_brand_shared_by_names_that_start_the_same_is_kept(self):
+        a = line("Cape Coral Eye Center", [{"e": "2020-01-01", "d": "Tyson Eye"}])
+        b = line("Cape Coral Eye Center Associates", [{"e": "2021-01-01", "d": "Tyson Eye"}])
+        _, e = build([a, b])
+        self.assertTrue(e["tyson eye"]["b"])
+
+    def test_short_brand_kept_when_it_starts_the_legal_name(self):
+        _, e = build([line("Crew Ventures LLC", [{"e": "2024-01-01", "d": "Crew"}])])
+        self.assertTrue(e["crew"]["b"])
+
+    def test_near_spelling_is_not_a_match(self):
+        _, e = build([line("Nomos AI, Inc.", [{"e": "2025-12-17", "d": "Norm Ai"}])])
+        self.assertNotIn("norm a1", e)
+        self.assertNotIn("nomos ai ", e)
 
     def test_legal_name_wins_over_brand_g1(self):
         a = line("Delta LLC", [{"e": "2020-01-01"}])
