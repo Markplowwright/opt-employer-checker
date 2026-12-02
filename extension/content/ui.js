@@ -16,7 +16,7 @@
     ".row.m{gap:4px 6px}",
     ".row.m button.chip{min-height:22px;gap:4px;padding:0 8px 0 5px;font-size:11px}",
     ".row.m button.chip.plain{padding:0 8px}",
-    "button.chip{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 6px;border:0;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;line-height:1}",
+    "button.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 6px;border:0;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;line-height:1}",
     "button.chip.plain{padding:0 10px}",
     "button.chip:focus-visible,button.btn:focus-visible,a:focus-visible{outline:2px solid #1f5fbf;outline-offset:2px}",
     "svg{flex:none}",

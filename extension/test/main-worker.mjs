@@ -18,7 +18,7 @@ function load(url, body) {
   const { document, window } = parseHTML("<html><head><title>Support Tech | Acme Corp | LinkedIn</title></head><body><div id=hdr><div class='job-details-jobs-unified-top-card__company-name'>Acme Corp</div></div>" + body + "</body></html>");
   Object.assign(globalThis, { document, window, location: url, MutationObserver: class { observe() {} } });
   window.innerWidth = 1200; window.innerHeight = 900;
-  globalThis.chrome = { runtime: { lastError: null, sendMessage: (m, cb) => cb({ results: { "Acme Corp": RESULT } }) } };
+  globalThis.chrome = { runtime: { lastError: null, sendMessage: (m, cb) => cb({ results: Object.fromEntries(m.names.map((n) => [n, RESULT])) }) } };
   for (const f of ["reader", "posting", "view", "ui", "main"]) { const p = require.resolve("../content/" + f + ".js"); delete require.cache[p]; }
   delete globalThis.OptReader; delete globalThis.OptPosting; delete globalThis.OptView; delete globalThis.OptUI;
   for (const f of ["reader", "posting", "view", "ui"]) require("../content/" + f + ".js");
@@ -28,13 +28,15 @@ function load(url, body) {
 const chipsOf = (document) => [...document.querySelectorAll("[data-opt-host]")].flatMap((h) => h.shadowRoot ? [...h.shadowRoot.querySelectorAll("button.chip")].map((b) => b.textContent.trim()) : []);
 
 
+const CARD = (t, loc) => "<div role='button'><img alt='Acme Corp logo'><a><span>" + t + "</span></a><p>Acme Corp</p><p>" + loc + "</p><p>1 benefit</p></div>";
 const SC = {
   cite: ["/jobs/view/5001/", "<div><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>"],
   clean: ["/jobs/view/5002/", "<div><h2>About the job</h2><div><p>" + TEXT + "</p><p>Our corporate citizenship program gives two paid volunteer days.</p></div></div>"],
+  cards: ["/jobs/search-results/", "<div id=list>" + CARD("Other Role", "Honolulu, HI (On-site)") + CARD("Support Tech", "Chantilly, VA (On-site)") + "</div><div><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>", "?currentJobId=8001"],
   none: ["/jobs/view/5003/", "<div>nothing here</div>"],
 };
-const [path, body] = SC[process.argv[2]];
-const d = load({ pathname: path, search: "" }, body);
+const [path, body, search] = SC[process.argv[2]];
+const d = load({ pathname: path, search: search || "" }, body);
 await sleep(900);
 console.log(JSON.stringify(chipsOf(d)));
 process.exit(0);

@@ -16,3 +16,7 @@ test("a job with nothing to flag keeps the normal E-Verify and H-1B chips", () =
 test("a page with no description keeps the normal chips (the reader fails quiet)", () => {
   assert.equal(run("none").length, 2);
 });
+test("with no job id on the cards, the card showing the open job's title turns orange and the other card keeps its chips", () => {
+  const c = run("cards");   // page order: the open job's detail chip, then the Other Role card, then the Support Tech card
+  assert.deepEqual(c, ["U.S. citizen / clearance", "E-Verify", "H-1B 50", "Citizen / clearance"]);
+});

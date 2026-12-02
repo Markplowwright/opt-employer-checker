@@ -113,6 +113,23 @@
     var m = /^.+\|\s*([^|]+?)\s*\|\s*LinkedIn$/.exec(clean(doc.title));
     return m ? m[1] : "";
   }
+  // The job title from the page title ("<job> | <Employer> | LinkedIn"), with LinkedIn's "(3) " unread-count prefix removed.
+  function titleJob(doc) {
+    var m = /^(.+?)\s*\|\s*[^|]+?\s*\|\s*LinkedIn$/.exec(clean(doc.title).replace(/^\(\d+\)\s*/, ""));
+    return m ? m[1] : "";
+  }
+  // Does this list card show exactly this job title on a line of its own? (cards carry no job id in the newer layout)
+  function cardHasTitle(card, title) {
+    try {
+      var want = clean(title).toLowerCase();
+      if (!want || !card) return false;
+      var all = card.querySelectorAll("*");
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].children.length === 0 && clean(all[i].textContent).toLowerCase() === want) return true;
+      }
+    } catch (e) { /* fall through */ }
+    return false;
+  }
   function getLoc(doc, loc) { return loc || doc.location || (doc.defaultView && doc.defaultView.location) || null; }
 
   function readDetail(doc, loc) {
@@ -230,7 +247,7 @@
     } catch (e) { return null; }
   }
 
-  var api = { cardJobId: cardJobId, readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
+  var api = { titleJob: titleJob, cardHasTitle: cardHasTitle, cardJobId: cardJobId, readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
   root.OptReader = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
