@@ -60,6 +60,19 @@
     for (j = 0; j < lines.length; j++) if (!isLoc(lines[j]) && !isBullet(lines[j]) && !NOT_EMPLOYER.test(clean(lines[j].textContent))) return { anchor: lines[j], name: tidy(lines[j].textContent) };
     return null;
   }
+  // The job id behind a list card, from whichever signal the layout has: data attributes, the componentkey, or the card's own job link.
+  function cardJobId(card) {
+    try {
+      for (var el = card, up = 0; el && up < 4; el = el.parentElement, up++) {
+        var v = (el.getAttribute && (el.getAttribute("data-job-id") || el.getAttribute("data-occludable-job-id") || el.getAttribute("componentkey"))) || "";
+        var m = /(\d{6,})\s*$/.exec(v);
+        if (m) return m[1];
+      }
+      var a = card.querySelector(JOB_LINK), h = (a && a.getAttribute("href")) || "";
+      var m2 = /currentJobId=(\d+)/.exec(h) || /\/jobs\/view\/(?:[^/?]*-)?(\d+)/.exec(h);
+      return m2 ? m2[1] : "";
+    } catch (e) { return ""; }
+  }
   function readByLocation(doc) {
     var out = [], seen = [], ps = leafPs(doc);
     for (var i = 0; i < ps.length; i++) {
@@ -79,7 +92,7 @@
       var emp = employerIn(lines);
       if (!emp || !emp.name) continue;
       seen.push(card);
-      out.push({ el: card, anchor: emp.anchor, jobId: "", name: emp.name });
+      out.push({ el: card, anchor: emp.anchor, jobId: cardJobId(card), name: emp.name });
     }
     return out;
   }
@@ -217,7 +230,7 @@
     } catch (e) { return null; }
   }
 
-  var api = { readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
+  var api = { cardJobId: cardJobId, readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
   root.OptReader = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

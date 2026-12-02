@@ -179,3 +179,9 @@ test("description: buttons, scripts and styles inside the block are not part of 
   const r = OptReader.readDescription(d, { pathname: "/jobs/view/9/", search: "" });
   assert.doesNotMatch(r.text, /Show more|var x|p\{\}/);
 });
+
+test("card job id is read from data attributes, the componentkey, or the card's own job link", () => {
+  const d = page("<div id=a data-job-id='urn:li:jobPosting:4455667'></div><div id=b componentkey='job-card-component-ref-7788991'></div><div id=c><a href='/jobs/view/it-support-at-acme-3344556/?x=1'>t</a></div><div id=e><a href='/jobs/search-results/?currentJobId=9900112&q=1'>t</a></div><div id=f>none</div>");
+  const g = (id) => OptReader.cardJobId(d.getElementById(id));
+  assert.equal(g("a"), "4455667"); assert.equal(g("b"), "7788991"); assert.equal(g("c"), "3344556"); assert.equal(g("e"), "9900112"); assert.equal(g("f"), "");
+});
