@@ -15,13 +15,13 @@ const TEXT = "We are hiring a support technician for our Brooklyn office and you
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function load(url, body) {
-  const { document, window } = parseHTML("<html><head><title>Support Tech | Acme Corp | LinkedIn</title></head><body><div id=hdr><div class='job-details-jobs-unified-top-card__company-name'>Acme Corp</div></div>" + body + "</body></html>");
+  const { document, window } = parseHTML("<html><head><title>Support Tech | Acme Corp | LinkedIn</title></head><body><div id=hdr><div class='job-details-jobs-unified-top-card__company-name'>Acme Corp</div><h1>Support Tech</h1></div>" + body + "</body></html>");
   Object.assign(globalThis, { document, window, location: url, MutationObserver: class { observe() {} } });
   window.innerWidth = 1200; window.innerHeight = 900;
   globalThis.chrome = { runtime: { lastError: null, sendMessage: (m, cb) => cb({ results: Object.fromEntries(m.names.map((n) => [n, RESULT])) }) } };
-  for (const f of ["reader", "posting", "view", "ui", "main"]) { const p = require.resolve("../content/" + f + ".js"); delete require.cache[p]; }
-  delete globalThis.OptReader; delete globalThis.OptPosting; delete globalThis.OptView; delete globalThis.OptUI;
-  for (const f of ["reader", "posting", "view", "ui"]) require("../content/" + f + ".js");
+  for (const f of ["reader", "posting", "tracker", "view", "ui", "main"]) { const p = require.resolve("../content/" + f + ".js"); delete require.cache[p]; }
+  delete globalThis.OptReader; delete globalThis.OptPosting; delete globalThis.OptTracker; delete globalThis.OptView; delete globalThis.OptUI;
+  for (const f of ["reader", "posting", "tracker", "view", "ui"]) require("../content/" + f + ".js");
   require("../content/main.js");
   return document;
 }

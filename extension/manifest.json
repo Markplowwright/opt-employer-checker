@@ -19,6 +19,7 @@
       "js": [
         "content/reader.js",
         "content/posting.js",
+        "content/tracker.js",
         "content/view.js",
         "content/ui.js",
         "content/main.js"

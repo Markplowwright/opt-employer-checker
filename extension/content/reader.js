@@ -133,6 +133,27 @@
     } catch (e) { /* fall through */ }
     return false;
   }
+  // Does the detail pane's own header (the block around the employer link, below the list) show this job title?
+  // Used to confirm that a description left unchanged really belongs to the new job. Stops before it reaches the list cards.
+  function paneHasTitle(detailEl, cardEls, title) {
+    try {
+      for (var a = detailEl, up = 0; a && up < 8; a = a.parentElement, up++) {
+        for (var i = 0; i < cardEls.length; i++) if (a.contains(cardEls[i])) return false;
+        if (cardHasTitle(a, title)) return true;
+      }
+    } catch (e) { /* fall through */ }
+    return false;
+  }
+  // The detail pane's header text (title, employer, place, applicant count...): changes when the pane shows another job.
+  function paneSig(detailEl, cardEls, title) {
+    try {
+      for (var a = detailEl, up = 0; a && up < 8; a = a.parentElement, up++) {
+        for (var i = 0; i < cardEls.length; i++) if (a.contains(cardEls[i])) return "";
+        if (cardHasTitle(a, title)) return blockText(a).slice(0, 600);
+      }
+    } catch (e) { /* fall through */ }
+    return "";
+  }
   function getLoc(doc, loc) { return loc || doc.location || (doc.defaultView && doc.defaultView.location) || null; }
 
   function readDetail(doc, loc) {
@@ -250,7 +271,7 @@
     } catch (e) { return null; }
   }
 
-  var api = { titleJob: titleJob, cardHasTitle: cardHasTitle, cardJobId: cardJobId, readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
+  var api = { paneSig: paneSig, paneHasTitle: paneHasTitle, titleJob: titleJob, cardHasTitle: cardHasTitle, cardJobId: cardJobId, readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
   root.OptReader = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
