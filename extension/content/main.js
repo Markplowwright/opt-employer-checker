@@ -29,6 +29,9 @@
   function openJobPosting() {
     if (typeof OptPosting === "undefined") return undefined;
     try {
+      // A job already read this visit is answered from memory: no page walking on the many scans LinkedIn triggers.
+      var seen = OptReader.jobIdFrom(location);
+      if (seen && Object.prototype.hasOwnProperty.call(posted, seen)) return posted[seen];
       var ds = OptReader.readDescription(document, location);
       if (!ds) return undefined;
       // LinkedIn redraws the description a moment after the job changes: the same text under a new job id is the old job's.
