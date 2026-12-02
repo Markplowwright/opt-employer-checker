@@ -8,6 +8,9 @@
 (function (root) {
   var US = "(?:u\\.?\\s?s\\.?a?\\.?|united states)";
   var CLEAR = "(?:top[- ]secret|secret|(?<![a-z])ts\\/sci|security|confidential|public trust|dod)";
+  // a clearance word may be followed by "level" or "w/SCI" ("Secret level clearance", "Top-Secret w/SCI clearance")
+  var CLR = CLEAR + "(?:[- ]level)?(?:\\s*(?:w\\/|with )\\s*sci)?";
+  var LEVEL = "(?:top[- ]secret|secret|ts\\/sci|confidential|public trust)";
   var PHRASES = [
     // citizenship
     new RegExp("\\bmust (?:be|have|hold|possess)(?: an?)?(?: \\([ivx]+\\))?(?: valid)? " + US + " citizen(?:s|ship)?\\b", "i"),
@@ -20,10 +23,29 @@
     new RegExp("\\b(?:green card|permanent resident)s?(?: holders?)?\\s*(?:is |are )?(?:required|only)\\b", "i"),
     // security clearance
     new RegExp("\\bclearance\\b[^\\n]{0,30}\\b(?:required|needed|mandatory)\\b", "i"),
-    new RegExp("\\b(?:required|needed|must (?:have|hold|possess|obtain|maintain)|ability to (?:obtain|maintain|hold)|able to (?:obtain|maintain|hold)|eligible (?:for|to obtain)|active|current|interim)\\b[^\\n]{0,80}\\b" + CLEAR + " clearance", "i"),
-    new RegExp("\\brequires?\\b[^\\n]{0,60}\\b" + CLEAR + " clearance", "i"),
-    new RegExp("\\b(?:obtain|maintain|hold|possess)\\b[^\\n]{0,80}\\b" + CLEAR + " clearance", "i")
+    new RegExp("\\b(?:required|needed|must (?:have|hold|possess|obtain|maintain)|ability to (?:obtain|maintain|hold)|able to (?:obtain|maintain|hold)|eligible (?:for|to obtain)|active|current|interim)\\b[^\\n]{0,80}\\b" + CLR + " clearance", "i"),
+    new RegExp("\\brequires?\\b[^\\n]{0,60}\\b" + CLR + " clearance", "i"),
+    new RegExp("\\b(?:obtain|maintain|hold|possess)\\b[^\\n]{0,80}\\b" + CLR + " clearance", "i"),
+    new RegExp("\\b(?:obtain|maintain|hold|possess)\\b[^\\n]{0,60}\\blevel of (?:security )?clearance", "i"),
+    new RegExp("\\bsubmit (?:for|to)\\b[^\\n]{0,40}\\bclearance\\b", "i"),
+    new RegExp("\\b(?:obtain|maintain|hold)\\b[^\\n]{0,40}\\b(?:ts\\/sci|sci)\\b", "i"),
+    new RegExp("\\b" + LEVEL + "[- ]cleared\\b", "i"),
+    new RegExp("\\bsubject to\\b[^\\n]{0,20}\\b" + US + " citizenship\\b", "i"),
+    // fragments: "U.S. citizen with an active TS/SCI", "Clearance: SECRET", "Security clearance (Secret or higher)"
+    new RegExp("\\b" + US + " citizen(?:s|ship)? with\\b[^\\n]{0,40}\\b(?:" + LEVEL + "|clearance)", "i"),
+    new RegExp("\\b(?:security )?clearance(?: (?:level|type))?\\s*:\\s*(?:minimum of )?(?:an? )?(?:active |current )?(?:" + LEVEL + "|q\\b)", "i"),
+    new RegExp("\\bclearance level must\\b[^\\n]{0,30}\\b" + LEVEL, "i"),
+    new RegExp("\\bsecurity clearance \\(" + LEVEL, "i")
   ];
+  // Short stand-alone lines from requirement lists: "Secret clearance", "Active Top Secret", "TS/SCI with Polygraph".
+  var SHORT = [
+    new RegExp("^\\W*(?:(?:an?|active|current|valid|dod|u\\.?s\\.?|minimum(?: of an?)?)\\s+)*" + LEVEL + "(?: \\(ts\\))?\\s+(?:security\\s+)?clearance\\b", "i"),
+    new RegExp("^\\W*(?:active|current)\\s+(?:top[- ]secret(?: \\(ts\\))?|secret|ts\\/sci)\\W*$", "i"),
+    new RegExp("^\\W*(?:(?:existing|current|active)\\s+)?(?:top[- ]secret|secret|ts)\\s*\\/?\\s*sci\\b[^\\n]{0,30}\\b(?:polygraph|poly)\\b", "i")
+  ];
+  // Wishes, not requirements: "Top Secret clearance desired". Kept out unless the line also says required/must/ability to.
+  var WISH = /\b(?:preferred|desired|a plus|nice to have|bonus)\b/i;
+  var MUST = /\b(?:required|must|ability to|able to|eligible)\b/i;
   // "Clearance required: None" and similar say the opposite of a requirement.
   var NEGATED = /clearance[^\\n]{0,20}\b(?:required|needed)\W{0,3}(?:none|no|n\/a)\b|\bno (?:security )?clearance\b|clearance (?:is )?not (?:required|needed)/i;
   // Equal-opportunity and pay-factor boilerplate is never a requirement.
@@ -31,6 +53,7 @@
 
   function matches(s) {
     for (var i = 0; i < PHRASES.length; i++) if (PHRASES[i].test(s)) return true;
+    if (s.length <= 70) for (var j = 0; j < SHORT.length; j++) if (SHORT[j].test(s)) return true;
     return false;
   }
 
@@ -40,7 +63,7 @@
     for (var i = 0; i < parts.length; i++) {
       var s = parts[i].trim();
       // very long comma lists are keyword spam, not a requirement sentence
-      if (s.length > 12 && s.split(",").length < 9 && matches(s) && !SKIP.test(s) && !NEGATED.test(s) && out.indexOf(s) < 0) out.push(s);
+      if (s.length > 12 && s.split(",").length < 9 && matches(s) && !SKIP.test(s) && !NEGATED.test(s) && !(WISH.test(s) && !MUST.test(s)) && out.indexOf(s) < 0) out.push(s);
     }
     return out;
   }

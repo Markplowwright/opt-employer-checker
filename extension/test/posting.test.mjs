@@ -97,3 +97,51 @@ test("each sentence is quoted once, in order", () => {
     "This position requires an active Top Secret clearance.",
   ]);
 });
+
+test("plain sentences with 'submit for', 'level' and 'w/SCI' are quoted", () => {
+  hit("You must be able and willing to submit for a U.S. security clearance.");
+  hit("Ability and willingness to submit for a U.S. security clearance");
+  hit("Must be able to obtain at least a Secret level clearance.");
+  hit("Employee must be able to obtain and maintain a Top-Secret w/SCI clearance.");
+  hit("Failure to obtain and maintain the required level of clearance may result in withdrawal of the offer.");
+  hit("Ability to obtain SCI and successfully pass a polygraph.");
+  hit("We are looking for a Secret Cleared Test Engineer.");
+  hit("This role is subject to U.S. citizenship and security clearance requirements.");
+});
+
+test("fragments from requirement lists are quoted", () => {
+  hit("U.S. Citizen with an active TS/SCI with Polygraph");
+  hit("US Citizen with a minimum DoD Secret clearance and the ability to retain it");
+  hit("Clearance: SECRET");
+  hit("Security Clearance: TS/SCI with polygraph");
+  hit("Clearance Level: Top Secret");
+  hit("DoD Clearance: Secret");
+  hit("Clearance Level Must Be Able to Obtain TS/SCI");
+  hit("Security clearance (Secret or higher)");
+  hit("Active Secret clearance");
+  hit("TS/SCI clearance");
+  hit("DoD Top Secret clearance");
+  hit("Active Top Secret (TS)");
+  hit("TS/SCI with Polygraph");
+});
+
+test("bare headings and lone words stay silent", () => {
+  silent("Clearance:");
+  silent("Security Clearance Type:");
+  silent("Clearance Level Must Currently Possess:");
+  silent("Security Clearance Status:");
+  silent("US Citizen");
+  silent("U.S. Citizenship");
+  silent("Top Secret");
+  silent("Clearance Requirements");
+  silent("Learn more about the background check process for Security Clearances.");
+  silent("The agency handles and adjudicates the security clearance process.");
+});
+
+test("wishes (preferred, desired) are not requirements", () => {
+  silent("An active Secret clearance is preferred.");
+  silent("Active Security Clearance and DHS Suitability are preferred.");
+  silent("Security Clearance: Top Secret Clearance desired");
+  silent("Secret clearance is a plus.");
+  hit("Ability to obtain and maintain a Secret clearance (active clearances preferred).");
+});
