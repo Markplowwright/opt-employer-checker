@@ -125,7 +125,10 @@
       if (!want || !card) return false;
       var all = card.querySelectorAll("*");
       for (var i = 0; i < all.length; i++) {
-        if (all[i].children.length === 0 && clean(all[i].textContent).toLowerCase() === want) return true;
+        if (all[i].children.length) continue;
+        var t = clean(all[i].textContent).toLowerCase();
+        // the title line, alone or followed by LinkedIn's extra words ("Title, Verified job", "Title with verification")
+        if (t === want || (t.indexOf(want) === 0 && !/[a-z0-9]/.test(t.charAt(want.length)))) return true;
       }
     } catch (e) { /* fall through */ }
     return false;

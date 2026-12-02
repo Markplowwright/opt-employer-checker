@@ -185,3 +185,10 @@ test("card job id is read from data attributes, the componentkey, or the card's 
   const g = (id) => OptReader.cardJobId(d.getElementById(id));
   assert.equal(g("a"), "4455667"); assert.equal(g("b"), "7788991"); assert.equal(g("c"), "3344556"); assert.equal(g("e"), "9900112"); assert.equal(g("f"), "");
 });
+
+test("card title match: exact line, or the title followed by LinkedIn's extra words; not a longer different title", () => {
+  const d = page("<div id=a><span>Tier 2 Operations Support Specialist</span></div><div id=b><span>Tier 2 Operations Support Specialist, Verified job</span></div><div id=c><span>Senior Tier 2 Operations Support Specialist</span></div><div id=e><span>Tier 2 Operations Support Specialists</span></div>");
+  const h = (id) => OptReader.cardHasTitle(d.getElementById(id), "Tier 2 Operations Support Specialist");
+  assert.equal(h("a"), true); assert.equal(h("b"), true); assert.equal(h("c"), false); assert.equal(h("e"), false);
+  assert.equal(OptReader.titleJob({ title: "(7) Tier 2 Operations Support Specialist | Booz Allen Hamilton | LinkedIn" }), "Tier 2 Operations Support Specialist");
+});
