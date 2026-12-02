@@ -33,10 +33,23 @@ const SC = {
   cite: ["/jobs/view/5001/", "<div><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>"],
   clean: ["/jobs/view/5002/", "<div><h2>About the job</h2><div><p>" + TEXT + "</p><p>Our corporate citizenship program gives two paid volunteer days.</p></div></div>"],
   cards: ["/jobs/search-results/", "<div id=list>" + CARD("Other Role", "Honolulu, HI (On-site)") + CARD("Support Tech", "Chantilly, VA (On-site)") + "</div><div><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>", "?currentJobId=8001"],
+  dupes: ["/jobs/search-results/", "<div id=list>" + CARD("Support Tech", "Chantilly, VA (On-site)") + CARD("Support Tech", "Chantilly, VA (On-site)") + "</div><div id=desc><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>", "?currentJobId=8001"],
   none: ["/jobs/view/5003/", "<div>nothing here</div>"],
 };
 const [path, body, search] = SC[process.argv[2]];
 const d = load({ pathname: path, search: search || "" }, body);
 await sleep(900);
+if (process.argv[2] === "dupes") {
+  // nothing tells the two identical cards apart yet: no chip may be guessed
+  console.log("BEFORE " + JSON.stringify(chipsOf(d)));
+  const cards = d.querySelectorAll("#list > div");
+  cards[1].querySelector("span").dispatchEvent(new window.Event("click", { bubbles: true }));   // the person clicks the SECOND card
+  globalThis.location = { pathname: "/jobs/search-results/", search: "?currentJobId=8002" };         // LinkedIn opens the new job...
+  d.querySelector("#desc p").textContent = TEXT + " Reposted listing.";                              // ...and redraws the description
+  await sleep(900);
+  const mark = [...d.querySelectorAll("#list > div")].map((c) => [...c.querySelectorAll("[data-opt-host]")].flatMap((h) => h.shadowRoot ? [...h.shadowRoot.querySelectorAll("button.chip")].map((b) => b.textContent.trim()) : []));
+  console.log(JSON.stringify(mark));
+  process.exit(0);
+}
 console.log(JSON.stringify(chipsOf(d)));
 process.exit(0);

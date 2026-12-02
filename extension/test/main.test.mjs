@@ -20,3 +20,11 @@ test("with no job id on the cards, the card showing the open job's title turns o
   const c = run("cards");   // page order: the open job's detail chip, then the Other Role card, then the Support Tech card
   assert.deepEqual(c, ["U.S. citizen / clearance", "E-Verify", "H-1B 50", "Citizen / clearance"]);
 });
+test("two cards with the same title: neither is guessed, then only the card the person clicked turns orange", () => {
+  const out = execFileSync(process.execPath, [new URL("./main-worker.mjs", import.meta.url).pathname, "dupes"], { encoding: "utf8" }).trim().split("\n");
+  const before = JSON.parse(out.find((l) => l.startsWith("BEFORE ")).slice(7));
+  assert.ok(!before.includes("Citizen / clearance"), "no card may be marked while the two cards cannot be told apart");
+  const after = JSON.parse(out[out.length - 1]);   // per card, in page order
+  assert.deepEqual(after[0], ["E-Verify", "H-1B 50"]);
+  assert.deepEqual(after[1], ["Citizen / clearance"]);
+});

@@ -11,7 +11,9 @@
   var posted = {};        // job id -> lines the finder quoted from that job's description (null = nothing found)
   var lastDesc = { id: "", text: "" };
   var cardMemo = new WeakMap();   // list card element -> {title, lines} (the newer layout has no job id on its cards, so cards are matched by job title)
-  var lastClick = null;           // the last thing the person clicked, to tell apart cards that show the same title
+  var lastCards = [];             // list cards from the last scan, to tell which card a click landed on
+  var clicked = null;             // the list card the person last clicked: {el, idx, n, fromId}, read at click time (LinkedIn redraws the card afterwards)
+  var boundTo = {};               // job id -> the list card that shows it (when two cards show the same title, the clicked one)
 
   function ask(names) {
     return new Promise(function (resolve) {
@@ -47,10 +49,21 @@
   function bindOpenCard(cards, detail, lines) {
     var title = OptReader.titleJob(document);
     if (!title || !detail) return;
+    var id = OptReader.jobIdFrom(location);
     var same = cards.filter(function (c) { return c.name.toLowerCase() === detail.name.toLowerCase() && OptReader.cardHasTitle(c.el, title); });
-    var pick = same.length === 1 ? same[0] : null;
-    if (!pick && same.length > 1 && lastClick) pick = same.filter(function (c) { return c.el.contains(lastClick); })[0] || null;
-    if (pick) cardMemo.set(pick.el, { title: title, lines: lines });
+    function inSame(el) { return same.filter(function (c) { return c.el === el; })[0] || null; }
+    var pick = null;
+    if (same.length === 1) pick = same[0];
+    else if (same.length > 1) {
+      // Several cards show this title (LinkedIn lists reposts separately). Never guess: use the card already tied to this job,
+      // or the card the person clicked to open it (found by element, or by position if LinkedIn redrew it). Otherwise show nothing.
+      if (id && boundTo[id]) pick = inSame(boundTo[id]);
+      if (!pick && clicked && id && clicked.fromId !== id) {
+        pick = inSame(clicked.el);
+        if (!pick && cards.length === clicked.n && cards[clicked.idx]) pick = inSame(cards[clicked.idx].el);
+      }
+    }
+    if (pick) { cardMemo.set(pick.el, { title: title, lines: lines }); if (id) boundTo[id] = pick.el; }
   }
   function cardPosting(c) {
     var rec = c.el && cardMemo.get(c.el);
@@ -87,6 +100,7 @@
     try {
       if (!OptReader.applies(location)) return;      // LinkedIn is a single-page app: re-check the path on every scan
       var cardList = OptReader.readCards(document);
+      lastCards = cardList;
       var targets = cardList.map(function (c) { return { anchor: c.anchor, card: c.el, name: c.name, kind: "card", jobId: c.jobId, rec: c }; });
       var d = OptReader.readDetail(document, location);
       var openLines = d ? openJobPosting() : undefined;
@@ -107,7 +121,14 @@
     } catch (e) { /* stay quiet */ }
   }
 
-  document.addEventListener("click", function (e) { lastClick = e.target; schedule(); }, true);
+  document.addEventListener("click", function (e) {
+    try {
+      var idx = -1;
+      for (var i = 0; i < lastCards.length; i++) if (lastCards[i].el.contains(e.target)) { idx = i; break; }
+      clicked = idx < 0 ? null : { el: lastCards[idx].el, idx: idx, n: lastCards.length, fromId: OptReader.jobIdFrom(location) };
+    } catch (err) { clicked = null; }
+    schedule();
+  }, true);
   function schedule() { if (!timer) timer = setTimeout(scan, 400); }
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   schedule();
