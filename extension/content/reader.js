@@ -151,7 +151,73 @@
     return null;
   }
 
-  var api = { titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
+  // ---- the job description text, for the posting finder ----
+  // Only the job the person has open has its description on the page, so this reads the opened job only.
+  // Two ways, both quiet on failure: the classic description box, or the "About the job" heading and the
+  // smallest block around it that holds real text (the newer layout has no stable id or class for it).
+  var BLOCK = /^(P|DIV|LI|UL|OL|H[1-6]|SECTION|ARTICLE|TR|BR|TABLE|DL|DT|DD)$/;
+  var SKIP_TAG = /^(SCRIPT|STYLE|SVG|NOSCRIPT|BUTTON)$/;
+  var DESC_HEAD = /^about the job$/i;
+  var STOP_LINE = /^(about the company|about the hiring team|meet the hiring team|set alert for similar jobs|jobs you may be interested in|show more jobs|similar jobs|people also viewed)$/i;
+  var CLASSIC_DESC = "#job-details, .jobs-description__content .jobs-box__html-content, .jobs-description-content__text";
+  var MIN_TEXT = 100, MAX_TEXT = 40000;
+
+  // Text with a line break at every block element (textContent runs paragraphs together).
+  function blockText(el) {
+    var out = [];
+    (function walk(n, depth) {
+      if (depth > 60) return;
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) out.push(c.nodeValue);
+        else if (c.nodeType === 1) {
+          var tag = String(c.tagName || "").toUpperCase();
+          if (SKIP_TAG.test(tag)) continue;
+          var blk = BLOCK.test(tag);
+          if (blk) out.push("\n");
+          walk(c, depth + 1);
+          if (blk) out.push("\n");
+        }
+      }
+    })(el, 0);
+    return out.join("").replace(/[ \t\u00a0]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{2,}/g, "\n").trim();
+  }
+  function cutAtStop(text) {
+    var lines = text.split("\n"), keep = [];
+    for (var i = 0; i < lines.length; i++) { if (STOP_LINE.test(lines[i].trim())) break; keep.push(lines[i]); }
+    return keep.join("\n").trim();
+  }
+  function jobIdFrom(loc) {
+    var m = /[?&]currentJobId=(\d+)/.exec((loc && loc.search) || "") || /\/jobs\/view\/(?:[^/]*-)?(\d+)/.exec((loc && loc.pathname) || "");
+    return m ? m[1] : "";
+  }
+  function findHeading(doc) {
+    var sets = ["h1, h2, h3, h4, h5, h6", "p, span, div"];
+    for (var s = 0; s < sets.length; s++) {
+      var els = doc.querySelectorAll(sets[s]);
+      for (var i = 0; i < els.length; i++) if (els[i].children.length === 0 && DESC_HEAD.test(clean(els[i].textContent))) return els[i];
+    }
+    return null;
+  }
+  // Returns { jobId, text } for the opened job, or null when there is no description on the page.
+  function readDescription(doc, loc) {
+    try {
+      var text = "", box = doc.querySelector(CLASSIC_DESC);
+      if (box) text = cutAtStop(blockText(box));
+      if (text.length < MIN_TEXT) {
+        text = "";
+        var head = findHeading(doc);
+        for (var up = 0, el = head; head && up < 6 && el.parentElement; up++) {
+          el = el.parentElement;
+          var t = blockText(el).replace(/^\s*about the job\s*/i, "");
+          if (t.length >= MIN_TEXT) { text = cutAtStop(t); break; }
+        }
+      }
+      if (text.length < MIN_TEXT || text.length > MAX_TEXT) return null;
+      return { jobId: jobIdFrom(getLoc(doc, loc)), text: text };
+    } catch (e) { return null; }
+  }
+
+  var api = { readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
   root.OptReader = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

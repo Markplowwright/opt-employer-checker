@@ -1,0 +1,40 @@
+// Worker for main.test.mjs: runs ONE scenario in its own process and prints the chip texts as JSON.
+// (The page script keeps timers and globals, so scenarios must not share a process.)
+// The page script end to end (real reader, view, finder, ui and main) on small synthetic pages. linkedom has no layout.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { parseHTML } from "linkedom";
+
+const require = createRequire(import.meta.url);
+const META = { format: 2, data_date: "2026-11-13", coverage_pct: 99, h1b_full_fy: 2025, h1b_partial_fy: 2026 };
+const recs = [{ e: "2019-04-02", z: "d", s: "NJ,NY" }];
+const H = { 2023: [30, 1], 2024: [40, 2], 2025: [50, 3] };
+const RESULT = { found: true, matchKind: "exact", key: "acme corp", entry: { n: "Acme Corp", r: recs, h: H }, records: recs, h1b: { n: "Acme Corp", r: [], h: H }, meta: META };
+const TEXT = "We are hiring a support technician for our Brooklyn office and you will help our staff every day with laptops and printers. ";
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function load(url, body) {
+  const { document, window } = parseHTML("<html><head><title>Support Tech | Acme Corp | LinkedIn</title></head><body><div id=hdr><div class='job-details-jobs-unified-top-card__company-name'>Acme Corp</div></div>" + body + "</body></html>");
+  Object.assign(globalThis, { document, window, location: url, MutationObserver: class { observe() {} } });
+  window.innerWidth = 1200; window.innerHeight = 900;
+  globalThis.chrome = { runtime: { lastError: null, sendMessage: (m, cb) => cb({ results: { "Acme Corp": RESULT } }) } };
+  for (const f of ["reader", "posting", "view", "ui", "main"]) { const p = require.resolve("../content/" + f + ".js"); delete require.cache[p]; }
+  delete globalThis.OptReader; delete globalThis.OptPosting; delete globalThis.OptView; delete globalThis.OptUI;
+  for (const f of ["reader", "posting", "view", "ui"]) require("../content/" + f + ".js");
+  require("../content/main.js");
+  return document;
+}
+const chipsOf = (document) => [...document.querySelectorAll("[data-opt-host]")].flatMap((h) => h.shadowRoot ? [...h.shadowRoot.querySelectorAll("button.chip")].map((b) => b.textContent.trim()) : []);
+
+
+const SC = {
+  cite: ["/jobs/view/5001/", "<div><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>"],
+  clean: ["/jobs/view/5002/", "<div><h2>About the job</h2><div><p>" + TEXT + "</p><p>Our corporate citizenship program gives two paid volunteer days.</p></div></div>"],
+  none: ["/jobs/view/5003/", "<div>nothing here</div>"],
+};
+const [path, body] = SC[process.argv[2]];
+const d = load({ pathname: path, search: "" }, body);
+await sleep(900);
+console.log(JSON.stringify(chipsOf(d)));
+process.exit(0);

@@ -163,3 +163,27 @@ test("1.0.3 the H-1B chip opens the card with details shown; the E-Verify chip o
   assert.equal(sr.querySelector("[data-sec=h1b]"), null);
   OptUI.closePopup();
 });
+
+test("1.0.4 posting panel: one quoted line, the STEM OPT sentence, employer details one click away, footer line", async () => {
+  const { parseHTML } = await import("linkedom");
+  const { document, window } = parseHTML("<html><body><button id=a>x</button></body></html>");
+  Object.assign(globalThis, { document, window });
+  window.innerWidth = 1200; window.innerHeight = 800;
+  const { createRequire } = await import("node:module");
+  const OptUI = createRequire(import.meta.url)("../content/ui.js");
+  const view = { name: "Acme", key: "acme", tone: "ok", chip: "Enrolled", eChip: "E-Verify: enrolled", eAria: "x", headline: "Enrolled.", note: "n",
+    records: [{ enrolled: "2020-01-10", meta: "NY", tag: "Open", open: true, tone: "ok", state: "open" }],
+    h1b: { available: false }, staffing: "", dataDate: "2026-11-13",
+    posting: { lines: ["- U.S. citizenship is required.", "Second match."] } };
+  const anchor = document.getElementById("a"); anchor.getBoundingClientRect = () => ({ left: 10, right: 50, top: 10, bottom: 30 });
+  OptUI.openPopup(view, anchor, "", "posting");
+  const sr = [...document.body.children].find((c) => c.shadowRoot).shadowRoot;
+  const text = sr.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  assert.match(text, /The posting mentions U\.S\. citizenship, a green card or a security clearance\./);
+  assert.match(text, /U\.S\. citizenship is required\./);
+  assert.doesNotMatch(text, /Second match/);
+  assert.doesNotMatch(text, /- U\.S\./);
+  assert.match(text, /This job might not be open to STEM OPT\. Check with the employer for more information\./);
+  assert.match(text, /Show employer details/);
+  assert.match(text, /Read the full job description for citizenship, clearance, or sponsorship requirements\./);
+});

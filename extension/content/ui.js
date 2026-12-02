@@ -2,8 +2,8 @@
 // inside shadow roots so LinkedIn's styles cannot change how it looks and ours cannot leak into the page.
 (function (root) {
   var SVG = "http://www.w3.org/2000/svg";
-  var TONES = { ok: ["#e1f3e8", "#0d5c33"], ended: ["#fcefd2", "#7a4300"], none: ["#e9ecf0", "#3b4450"], error: ["#fbe3df", "#8a1f11"], busy: ["#eef1f5", "#5a6472"], warn: ["#fff1b8", "#5c4500"], related: ["#ece7fb", "#4b2a99"], muted: ["#e9ecf0", "#3b4450"] };
-  var ICON = { ok: "M8 12.5l2.8 2.8L16 9.5", ended: "M12 7.5V12l3 2", none: "M8.5 12h7", error: "M12 7.5v5M12 15.8v.4", busy: "M8.5 12h7", warn: "M12 7.5v5M12 15.8v.4", related: "M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8z" };
+  var TONES = { ok: ["#e1f3e8", "#0d5c33"], ended: ["#fcefd2", "#7a4300"], none: ["#e9ecf0", "#3b4450"], error: ["#fbe3df", "#8a1f11"], busy: ["#eef1f5", "#5a6472"], warn: ["#fff1b8", "#5c4500"], related: ["#ece7fb", "#4b2a99"], muted: ["#e9ecf0", "#3b4450"], post: ["#ffe0cc", "#7a2a00"] };
+  var ICON = { ok: "M8 12.5l2.8 2.8L16 9.5", ended: "M12 7.5V12l3 2", none: "M8.5 12h7", error: "M12 7.5v5M12 15.8v.4", busy: "M8.5 12h7", warn: "M12 7.5v5M12 15.8v.4", post: "M12 7.5v5M12 15.8v.4", related: "M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8z" };
   var SEARCH_URL = null; // set to the search page address when that page exists; the button stays hidden until then
 
   var CSS = [
@@ -53,6 +53,8 @@
     ".stf{padding:11px;border:1px dashed #aab2be;border-radius:10px;background:#f7f9fb}",
     ".stf b{display:block;font-size:13px;margin-bottom:3px}",
     ".ft{display:flex;flex-direction:column;gap:5px;padding:11px 14px 13px;background:#f7f9fb;border-top:1px solid #e6e9ee;font-size:11.5px;line-height:1.5;color:#5a6472}",
+    ".q{border-left:3px solid #e0a47a;background:#fff8f2;padding:8px 10px;border-radius:6px;font-size:12.5px;line-height:1.45;color:#3b4450;overflow-wrap:anywhere}",
+    ".q[hidden]{display:none}",
     ".ft a{color:#1f5fbf}"
   ].join("\n");
 
@@ -104,6 +106,12 @@
       },
       show: function (view, onOpen) {
         row.textContent = "";
+        if (view.posting && view.posting.lines && view.posting.lines.length) {
+          var bp = el("button", { class: "chip", title: "This posting mentions U.S. citizenship or a security clearance", "aria-label": "This posting mentions U.S. citizenship or a security clearance. Open details", style: "background:" + TONES.post[0] + ";color:" + TONES.post[1] }, [circleIcon("post", 12), compact ? "Citizen / clearance" : "U.S. citizen / clearance"]);
+          bp.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(bp, "posting"); });
+          row.appendChild(bp);
+          return;
+        }
         var t = TONES[view.tone] || TONES.none;
         var b1 = el("button", { class: "chip", title: view.eChip, "aria-label": view.eAria + ". Open details", style: "background:" + t[0] + ";color:" + t[1] }, [circleIcon(view.tone, 12), compact ? "E-Verify" : view.eChip]);
         b1.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(b1, "everify"); });
@@ -237,6 +245,8 @@
     pop.appendChild(el("div", { class: "hd" }, [svg("M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z|M9 12l2.2 2.2L15.5 10", 18), el("span", { class: "t", text: "OPT Employer Checker" }), closeBtn]));
 
     var t = TONES[view.tone] || TONES.none;
+    var P = !!(view.posting && view.posting.lines && view.posting.lines.length);
+    var LBL = P ? ["Show employer details", "Hide employer details"] : ["Show details", "Hide details"];
     var body = el("div", { class: "bd" });
     body.appendChild(el("div", { style: "display:flex;flex-direction:column;gap:4px" }, [
       el("div", { class: "lbl", text: "Employer on this page" }),
@@ -250,20 +260,40 @@
     if (view.tone === "none" || view.tone === "error") vb.appendChild(el("div", { class: "tx", text: view.note }));
     var sum = summaryText && view.tone !== "error" ? el("div", { class: "tx", text: summaryText }) : null;
     if (sum) vb.appendChild(sum);
-    body.appendChild(vb);
+    if (P) {
+      var pt = TONES.post, lines = view.posting.lines;
+      var pb = el("div", { style: "display:flex;flex-direction:column;gap:8px" }, [
+        el("div", { class: "vchip", style: "background:" + pt[0] + ";color:" + pt[1] }, [circleIcon("post", 16), "U.S. citizen / clearance"]),
+        el("div", { class: "hl", text: "The posting mentions U.S. citizenship, a green card or a security clearance." })
+      ]);
+      var sec = el("div", { class: "sec" }, [el("div", { class: "st" }, ["From this posting"]), el("div", { class: "q", text: lines[0].replace(/^[\s\-\u2022*]+/, "") })]);
+      pb.appendChild(sec);
+      pb.appendChild(el("div", { class: "tx", text: "This job might not be open to STEM OPT. Check with the employer for more information." }));
+      body.appendChild(pb);
+    } else body.appendChild(vb);
 
     if (view.tone !== "error") {
       var details = null;
-      var toggle = el("button", { class: "btn", "aria-expanded": "false" }, ["Show details", svg("M6 9l6 6 6-6", 14)]);
+      var toggle = el("button", { class: "btn", "aria-expanded": "false" }, [LBL[0], svg("M6 9l6 6 6-6", 14)]);
       var slot = el("div");
       toggle.addEventListener("click", function () {
         var open = toggle.getAttribute("aria-expanded") === "true";
         toggle.setAttribute("aria-expanded", open ? "false" : "true");
         toggle.textContent = "";
-        toggle.appendChild(document.createTextNode(open ? "Show details" : "Hide details"));
+        toggle.appendChild(document.createTextNode(open ? LBL[0] : LBL[1]));
         toggle.appendChild(svg(open ? "M6 9l6 6 6-6" : "M6 15l6-6 6 6", 14));
         slot.textContent = "";
-        if (!open) { details = detailsNode(view); slot.appendChild(details); }
+        if (!open) {
+          if (P) {
+            var et = TONES[view.tone] || TONES.none;
+            slot.appendChild(el("div", { style: "display:flex;flex-direction:column;gap:8px;margin-bottom:14px" }, [
+              el("div", { class: "lbl", text: "Employer" }),
+              el("div", { class: "vchip", style: "background:" + et[0] + ";color:" + et[1] }, [circleIcon(view.tone, 16), view.chip]),
+              el("div", { class: "hl", text: view.headline })
+            ]));
+          }
+          details = detailsNode(view); slot.appendChild(details);
+        }
         if (toggleRefit) toggleRefit();
       });
       body.appendChild(toggle); body.appendChild(slot);
@@ -275,6 +305,7 @@
     var src2 = el("a", { href: "https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub", target: "_blank", rel: "noopener", text: "H-1B source" });
     pop.appendChild(el("div", { class: "ft" }, [
       el("div", null, ["Data as of " + (view.dataDate || "unknown") + " · ", src1, " · ", src2]),
+      el("div", { text: "Read the full job description for citizenship, clearance, or sponsorship requirements." }),
       el("div", { text: "Unofficial. Not affiliated with DHS or USCIS. This can’t guarantee an I-983 will be accepted. Ask your DSO." })
     ]));
     h.sr.appendChild(pop);

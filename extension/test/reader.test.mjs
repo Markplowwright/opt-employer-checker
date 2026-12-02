@@ -138,3 +138,44 @@ test("cards whose location is a region name (\"Greater Richmond Region\", \"Bay 
   const { document: d } = parseHTML("<html><body><div>" + card("Design Engineering Intern", "Greater Richmond Region") + card("Growth Intern", "San Francisco Bay Area") + "</div></body></html>");
   assert.deepEqual(OptReader.readCards(d).map((c) => c.name), ["Wellspoken", "Wellspoken"]);
 });
+
+// ---- job description (1.0.4) ----
+const DESC = "We are hiring a support technician for our Brooklyn office and you will help our staff every day with laptops and printers. ";
+const page = (body, title = "Support Tech | Acme Corp | LinkedIn") => parseHTML("<html><head><title>" + title + "</title></head><body>" + body + "</body></html>").document;
+
+test("description: the newer layout is found from the 'About the job' heading, with line breaks between paragraphs", () => {
+  const d = page("<div><h2>About the job</h2><div><p>" + DESC + "</p><p>This position requires an active Secret clearance.</p></div></div><div><h2>About the company</h2><p>Acme is a company that does many things all over.</p></div>");
+  const r = OptReader.readDescription(d, { pathname: "/jobs/search-results/", search: "?currentJobId=4488001" });
+  assert.equal(r.jobId, "4488001");
+  assert.match(r.text, /requires an active Secret clearance\./);
+  assert.ok(r.text.includes("\n"), "paragraphs are on separate lines");
+  assert.doesNotMatch(r.text, /About the job/);
+  assert.doesNotMatch(r.text, /Acme is a company/, "stops before the company section");
+});
+
+test("description: the classic description box is used when it is there", () => {
+  const d = page("<div class='jobs-description__content'><div class='jobs-box__html-content' id='job-details'><span>" + DESC + "</span><br><span>U.S. citizenship is required.</span></div></div>");
+  const r = OptReader.readDescription(d, { pathname: "/jobs/view/777/", search: "" });
+  assert.equal(r.jobId, "777");
+  assert.match(r.text, /U\.S\. citizenship is required\./);
+});
+
+test("description: job id comes from currentJobId or from /jobs/view/ (with or without a slug)", () => {
+  assert.equal(OptReader.jobIdFrom({ pathname: "/jobs/view/123456/", search: "" }), "123456");
+  assert.equal(OptReader.jobIdFrom({ pathname: "/jobs/view/it-support-at-acme-998877/", search: "" }), "998877");
+  assert.equal(OptReader.jobIdFrom({ pathname: "/jobs/search/", search: "?keywords=x&currentJobId=555&origin=y" }), "555");
+  assert.equal(OptReader.jobIdFrom({ pathname: "/jobs/", search: "" }), "");
+});
+
+test("description: fails quiet when there is no description, too little text, or a broken page", () => {
+  assert.equal(OptReader.readDescription(page("<div>hello</div>"), { pathname: "/jobs/", search: "" }), null);
+  assert.equal(OptReader.readDescription(page("<div><h2>About the job</h2><p>Short.</p></div>"), { pathname: "/jobs/", search: "" }), null);
+  assert.equal(OptReader.readDescription(null, null), null);
+  assert.equal(OptReader.readDescription({}, null), null);
+});
+
+test("description: buttons, scripts and styles inside the block are not part of the text", () => {
+  const d = page("<div><h2>About the job</h2><div><p>" + DESC + "</p><button>Show more</button><script>var x=1</script><style>p{}</style></div></div>");
+  const r = OptReader.readDescription(d, { pathname: "/jobs/view/9/", search: "" });
+  assert.doesNotMatch(r.text, /Show more|var x|p\{\}/);
+});
