@@ -45,7 +45,7 @@ Click a chip for the details: enrollment dates, a few years of H-1B history, the
 1. `data-pipeline/` builds an index from public data (E-Verify employer list, USCIS H-1B Employer Data Hub) with Python, standard library only.
 2. It splits the index into 4,096 shards keyed by the first 3 hex characters of the SHA-256 of the normalized name, under a versioned path (`<data_date>/<prefix>.json`) so they cache forever.
 3. A GitHub Actions workflow publishes the shards to GitHub Pages. They are not committed to git.
-4. `extension/` (Manifest V3) reads the company name on the LinkedIn page, hashes it, fetches one shard, and draws the chips in a shadow DOM (text only, no HTML injection).
+4. `extension/` (Manifest V3) reads the company name and the job description text on the LinkedIn page (locally; the description is searched for citizenship, green card and clearance wording and is never sent anywhere), hashes the company name, fetches one shard, and draws the chips in a shadow DOM (text only, no HTML injection).
 
 ## Install
 

@@ -60,6 +60,19 @@
     for (j = 0; j < lines.length; j++) if (!isLoc(lines[j]) && !isBullet(lines[j]) && !NOT_EMPLOYER.test(clean(lines[j].textContent))) return { anchor: lines[j], name: tidy(lines[j].textContent) };
     return null;
   }
+  // The job id behind a list card, from whichever signal the layout has: data attributes, the componentkey, or the card's own job link.
+  function cardJobId(card) {
+    try {
+      for (var el = card, up = 0; el && up < 4; el = el.parentElement, up++) {
+        var v = (el.getAttribute && (el.getAttribute("data-job-id") || el.getAttribute("data-occludable-job-id") || el.getAttribute("componentkey"))) || "";
+        var m = /(\d{6,})\s*$/.exec(v);
+        if (m) return m[1];
+      }
+      var a = card.querySelector(JOB_LINK), h = (a && a.getAttribute("href")) || "";
+      var m2 = /currentJobId=(\d+)/.exec(h) || /\/jobs\/view\/(?:[^/?]*-)?(\d+)/.exec(h);
+      return m2 ? m2[1] : "";
+    } catch (e) { return ""; }
+  }
   function readByLocation(doc) {
     var out = [], seen = [], ps = leafPs(doc);
     for (var i = 0; i < ps.length; i++) {
@@ -79,7 +92,7 @@
       var emp = employerIn(lines);
       if (!emp || !emp.name) continue;
       seen.push(card);
-      out.push({ el: card, anchor: emp.anchor, jobId: "", name: emp.name });
+      out.push({ el: card, anchor: emp.anchor, jobId: cardJobId(card), name: emp.name });
     }
     return out;
   }
@@ -99,6 +112,47 @@
   function titleEmployer(doc) {
     var m = /^.+\|\s*([^|]+?)\s*\|\s*LinkedIn$/.exec(clean(doc.title));
     return m ? m[1] : "";
+  }
+  // The job title from the page title ("<job> | <Employer> | LinkedIn"), with LinkedIn's "(3) " unread-count prefix removed.
+  function titleJob(doc) {
+    var m = /^(.+?)\s*\|\s*[^|]+?\s*\|\s*LinkedIn$/.exec(clean(doc.title).replace(/^\(\d+\)\s*/, ""));
+    return m ? m[1] : "";
+  }
+  // Does this list card show exactly this job title on a line of its own? (cards carry no job id in the newer layout)
+  function cardHasTitle(card, title) {
+    try {
+      var want = clean(title).toLowerCase();
+      if (!want || !card) return false;
+      var all = card.querySelectorAll("*");
+      for (var i = 0; i < all.length; i++) {
+        if (all[i].children.length) continue;
+        var t = clean(all[i].textContent).toLowerCase();
+        // the title line, alone or followed by LinkedIn's extra words ("Title, Verified job", "Title with verification")
+        if (t === want || (t.indexOf(want) === 0 && !/[a-z0-9]/.test(t.charAt(want.length)))) return true;
+      }
+    } catch (e) { /* fall through */ }
+    return false;
+  }
+  // Does the detail pane's own header (the block around the employer link, below the list) show this job title?
+  // Used to confirm that a description left unchanged really belongs to the new job. Stops before it reaches the list cards.
+  function paneHasTitle(detailEl, cardEls, title) {
+    try {
+      for (var a = detailEl, up = 0; a && up < 8; a = a.parentElement, up++) {
+        for (var i = 0; i < cardEls.length; i++) if (a.contains(cardEls[i])) return false;
+        if (cardHasTitle(a, title)) return true;
+      }
+    } catch (e) { /* fall through */ }
+    return false;
+  }
+  // The detail pane's header text (title, employer, place, applicant count...): changes when the pane shows another job.
+  function paneSig(detailEl, cardEls, title) {
+    try {
+      for (var a = detailEl, up = 0; a && up < 8; a = a.parentElement, up++) {
+        for (var i = 0; i < cardEls.length; i++) if (a.contains(cardEls[i])) return "";
+        if (cardHasTitle(a, title)) return blockText(a).slice(0, 600);
+      }
+    } catch (e) { /* fall through */ }
+    return "";
   }
   function getLoc(doc, loc) { return loc || doc.location || (doc.defaultView && doc.defaultView.location) || null; }
 
@@ -151,7 +205,73 @@
     return null;
   }
 
-  var api = { titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
+  // ---- the job description text, for the posting finder ----
+  // Only the job the person has open has its description on the page, so this reads the opened job only.
+  // Two ways, both quiet on failure: the classic description box, or the "About the job" heading and the
+  // smallest block around it that holds real text (the newer layout has no stable id or class for it).
+  var BLOCK = /^(P|DIV|LI|UL|OL|H[1-6]|SECTION|ARTICLE|TR|BR|TABLE|DL|DT|DD)$/;
+  var SKIP_TAG = /^(SCRIPT|STYLE|SVG|NOSCRIPT|BUTTON)$/;
+  var DESC_HEAD = /^about the job$/i;
+  var STOP_LINE = /^(about the company|about the hiring team|meet the hiring team|set alert for similar jobs|jobs you may be interested in|show more jobs|similar jobs|people also viewed)$/i;
+  var CLASSIC_DESC = "#job-details, .jobs-description__content .jobs-box__html-content, .jobs-description-content__text";
+  var MIN_TEXT = 100, MAX_TEXT = 40000;
+
+  // Text with a line break at every block element (textContent runs paragraphs together).
+  function blockText(el) {
+    var out = [];
+    (function walk(n, depth) {
+      if (depth > 60) return;
+      for (var c = n.firstChild; c; c = c.nextSibling) {
+        if (c.nodeType === 3) out.push(c.nodeValue);
+        else if (c.nodeType === 1) {
+          var tag = String(c.tagName || "").toUpperCase();
+          if (SKIP_TAG.test(tag)) continue;
+          var blk = BLOCK.test(tag);
+          if (blk) out.push("\n");
+          walk(c, depth + 1);
+          if (blk) out.push("\n");
+        }
+      }
+    })(el, 0);
+    return out.join("").replace(/[ \t\u00a0]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{2,}/g, "\n").trim();
+  }
+  function cutAtStop(text) {
+    var lines = text.split("\n"), keep = [];
+    for (var i = 0; i < lines.length; i++) { if (STOP_LINE.test(lines[i].trim())) break; keep.push(lines[i]); }
+    return keep.join("\n").trim();
+  }
+  function jobIdFrom(loc) {
+    var m = /[?&]currentJobId=(\d+)/.exec((loc && loc.search) || "") || /\/jobs\/view\/(?:[^/]*-)?(\d+)/.exec((loc && loc.pathname) || "");
+    return m ? m[1] : "";
+  }
+  function findHeading(doc) {
+    var sets = ["h1, h2, h3, h4, h5, h6", "p, span, div"];
+    for (var s = 0; s < sets.length; s++) {
+      var els = doc.querySelectorAll(sets[s]);
+      for (var i = 0; i < els.length; i++) if (els[i].children.length === 0 && DESC_HEAD.test(clean(els[i].textContent))) return els[i];
+    }
+    return null;
+  }
+  // Returns { jobId, text } for the opened job, or null when there is no description on the page.
+  function readDescription(doc, loc) {
+    try {
+      var text = "", box = doc.querySelector(CLASSIC_DESC);
+      if (box) text = cutAtStop(blockText(box));
+      if (text.length < MIN_TEXT) {
+        text = "";
+        var head = findHeading(doc);
+        for (var up = 0, el = head; head && up < 6 && el.parentElement; up++) {
+          el = el.parentElement;
+          var t = blockText(el).replace(/^\s*about the job\s*/i, "");
+          if (t.length >= MIN_TEXT) { text = cutAtStop(t); break; }
+        }
+      }
+      if (text.length < MIN_TEXT || text.length > MAX_TEXT) return null;
+      return { jobId: jobIdFrom(getLoc(doc, loc)), text: text };
+    } catch (e) { return null; }
+  }
+
+  var api = { paneSig: paneSig, paneHasTitle: paneHasTitle, titleJob: titleJob, cardHasTitle: cardHasTitle, cardJobId: cardJobId, readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
   root.OptReader = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
