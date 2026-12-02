@@ -107,7 +107,7 @@
       show: function (view, onOpen) {
         row.textContent = "";
         if (view.posting && view.posting.lines && view.posting.lines.length) {
-          var bp = el("button", { class: "chip", title: "This posting mentions U.S. citizenship or a security clearance", "aria-label": "This posting mentions U.S. citizenship or a security clearance. Open details", style: "background:" + TONES.post[0] + ";color:" + TONES.post[1] }, [circleIcon("post", 12), compact ? "Citizen / clearance" : "U.S. citizen / clearance"]);
+          var bp = el("button", { class: "chip", title: "This posting has a requirement that may need U.S. citizenship or a clearance", "aria-label": "This posting has a requirement that may need U.S. citizenship or a clearance. Open details", style: "background:" + TONES.post[0] + ";color:" + TONES.post[1] }, [circleIcon("post", 12), compact ? "Citizen / clearance" : "U.S. citizen / clearance"]);
           bp.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(bp, "posting"); });
           row.appendChild(bp);
           return;
@@ -264,7 +264,7 @@
       var pt = TONES.post, lines = view.posting.lines;
       var pb = el("div", { style: "display:flex;flex-direction:column;gap:8px" }, [
         el("div", { class: "vchip", style: "background:" + pt[0] + ";color:" + pt[1] }, [circleIcon("post", 16), "U.S. citizen / clearance"]),
-        el("div", { class: "hl", text: "The posting mentions U.S. citizenship, a green card or a security clearance." })
+        el("div", { class: "hl", text: "The posting has a requirement that may need U.S. citizenship or a clearance." })
       ]);
       var sec = el("div", { class: "sec" }, [el("div", { class: "st" }, ["From this posting"]), el("div", { class: "q", text: lines[0].replace(/^[\s\-\u2022*]+/, "") })]);
       pb.appendChild(sec);

@@ -130,8 +130,7 @@ test("bare headings and lone words stay silent", () => {
   silent("Security Clearance Type:");
   silent("Clearance Level Must Currently Possess:");
   silent("Security Clearance Status:");
-  silent("US Citizen");
-  silent("U.S. Citizenship");
+  // (a lone "US Citizen" / "U.S. Citizenship" line is now quoted: decided with Mark 2026-12-02, see the Northrop test below)
   silent("Top Secret");
   silent("Clearance Requirements");
   silent("Learn more about the background check process for Security Clearances.");
@@ -144,4 +143,35 @@ test("wishes (preferred, desired) are not requirements", () => {
   silent("Security Clearance: Top Secret Clearance desired");
   silent("Secret clearance is a plus.");
   hit("Ability to obtain and maintain a Secret clearance (active clearances preferred).");
+});
+
+test("Northrop-style template: 'CLEARANCE REQUIRED FOR START: No' is not evidence; the plain 'US citizenship' bullet is", () => {
+  const text = [
+    "RELOCATION ASSISTANCE: No relocation assistance available",
+    "CLEARANCE REQUIRED FOR START: No",
+    "CLEARANCE TYPE: None",
+    "Northrop Grumman Mission Systems is seeking an Electronics Technician to join our team in Buffalo, New York.",
+    "Basic Qualifications",
+    "High School diploma or equivalent",
+    "Ability to work in a team environment",
+    "US citizenship",
+    "Preferred Qualifications",
+    "Hands-on use of the drawings, wire lists, source control drawings, or test procedures.",
+  ].join("\n");
+  assert.deepEqual(findEvidence(text), ["US citizenship"]);
+  assert.deepEqual(findEvidence("CLEARANCE REQUIRED FOR START: Yes\nCLEARANCE TYPE: Secret"), ["CLEARANCE REQUIRED FOR START: Yes", "CLEARANCE TYPE: Secret"]);
+  assert.deepEqual(findEvidence("Requirements\nU.S. Citizen\nStrong communication skills and teamwork."), ["U.S. Citizen"]);
+  assert.deepEqual(findEvidence("We value corporate citizenship\nUS citizenship tests are not needed for our team here"), []);
+});
+
+test("real misses from the 2026-12-02 batch: TS/SCI without the word clearance, slash lists, DHS Entrance on Duty, 'must be a U.S. person'", () => {
+  hit("Must have a current/active TS/SCI w/ Poly");
+  hit("Must have a current/active TS/SCI with Polygraph.");
+  hit("U.S. Top Secret/Secret clearance..");
+  hit("Ability to obtain and maintain a DHS Entrance on Duty (EOD).");
+  hit("Must be a U.S. person able to receive export-controlled information.");
+  silent("Must have secret sauce for our team and a great attitude to learn.");
+  silent("Our export controlled products ship worldwide to many customers every day.");
+  // Leidos 10 CFR Part 810: eligibility "may include" citizen, green card or other categories, so it is not a clear citizenship requirement
+  silent("To be eligible for the required access, candidates must meet client’s Part 810 requirements, which may include being a U.S. citizen or national, a non-conditional U.S. lawful permanent resident (Green Card holder), a qualifying Protected Individual.");
 });

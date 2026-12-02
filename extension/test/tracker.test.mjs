@@ -129,3 +129,35 @@ test("the tracker asks for re-checks only while it is waiting, and gives up afte
   w.run(w.now() + 10000);
   assert.equal(w.page.last.wait, false);
 });
+
+test("a redraw that briefly hides the card's title never moves the result to another card with the same title (seen on real LinkedIn)", () => {
+  const w = world();
+  const cardA = w.open("A", "uts", [0, 0, 0]); w.run(w.now() + 3000);
+  const cardB = w.page.cards.find((c) => c.k === "B");
+  assert.deepEqual(w.tr.cardLines(cardA.el), ["flag:" + JOBS.A.text]);
+  const realTitle = cardA.el.title;
+  cardA.el.title = "";                         // the selected card is mid-redraw: no title for a moment
+  w.run(w.now() + 4000);                       // long enough for the click to be old news
+  cardA.el.title = realTitle;                  // redraw finished
+  w.run(w.now() + 3000);
+  assert.deepEqual(w.wrong, []);
+  assert.equal(w.tr.cardLines(cardB.el), null, "the same-title card must not take it");
+  assert.deepEqual(w.tr.cardLines(cardA.el), ["flag:" + JOBS.A.text], "the card is orange again once it shows its title");
+});
+
+test("clicking the job that is already open puts the result on the clicked card, after a short wait", () => {
+  const w = world();
+  w.page.cards = w.page.cards.filter((c) => c.k !== "A");      // only the duplicate B is in the list when the page is opened on job A
+  w.page.id = JOBS.A.id; w.page.title = JOBS.A.title; w.page.text = JOBS.A.text; w.page.paneTitle = JOBS.A.title; w.page.paneSig = "header of " + JOBS.A.id;
+  w.run(2000);
+  const cardB = w.page.cards.find((c) => c.k === "B");
+  assert.deepEqual(w.tr.cardLines(cardB.el), ["flag:" + JOBS.A.text], "(guessed while it was the only one: unavoidable)");
+  const cardA = { k: "A", title: JOBS.A.title }; cardA.contains = (n) => n === cardA;
+  w.page.cards.unshift({ k: "A", el: cardA, name: "Acme" });   // the real card for the open job appears in the list
+  w.tr.click(w.page.cards, cardA, w.page.id);                  // and the person clicks it
+  w.run(w.now() + 400);
+  assert.equal(w.page.last.wait, true, "asks to be checked again");
+  w.run(w.now() + 3000);
+  assert.deepEqual(w.tr.cardLines(cardA), ["flag:" + JOBS.A.text]);
+  assert.equal(w.tr.cardLines(cardB.el), null);
+});

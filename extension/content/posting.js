@@ -35,19 +35,27 @@
     new RegExp("\\b" + US + " citizen(?:s|ship)? with\\b[^\\n]{0,40}\\b(?:" + LEVEL + "|clearance)", "i"),
     new RegExp("\\b(?:security )?clearance(?: (?:level|type))?\\s*:\\s*(?:minimum of )?(?:an? )?(?:active |current )?(?:" + LEVEL + "|q\\b)", "i"),
     new RegExp("\\bclearance level must\\b[^\\n]{0,30}\\b" + LEVEL, "i"),
-    new RegExp("\\bsecurity clearance \\(" + LEVEL, "i")
+    new RegExp("\\bsecurity clearance \\(" + LEVEL, "i"),
+    // "Must have a current/active TS/SCI w/ Poly" (no word "clearance")
+    new RegExp("\\bmust (?:have|hold|possess|obtain|maintain)\\b[^\\n]{0,40}\\b(?:active|current|valid|existing)\\b[^\\n]{0,20}\\b(?:ts\\s*\\/\\s*sci|top[- ]secret|secret|public trust)\\b", "i"),
+    // DHS "Entrance on Duty": a federal suitability check that needs U.S. citizenship (decided with Mark 2026-12-02)
+    new RegExp("\\bentrance on duty\\b", "i"),
+    // "Must be a U.S. person (able to receive export-controlled information)": F-1/OPT holders are not U.S. persons (decided with Mark 2026-12-02)
+    new RegExp("\\bmust (?:be|qualify as) an? " + US + " person\\b", "i")
   ];
   // Short stand-alone lines from requirement lists: "Secret clearance", "Active Top Secret", "TS/SCI with Polygraph".
   var SHORT = [
-    new RegExp("^\\W*(?:(?:an?|active|current|valid|dod|u\\.?s\\.?|minimum(?: of an?)?)\\s+)*" + LEVEL + "(?: \\(ts\\))?\\s+(?:security\\s+)?clearance\\b", "i"),
+    new RegExp("^\\W*(?:(?:an?|active|current|valid|dod|u\\.?s\\.?|minimum(?: of an?)?)\\s+)*" + LEVEL + "(?:\\s*\\/\\s*" + LEVEL + ")*(?: \\(ts\\))?\\s+(?:security\\s+)?clearance\\b", "i"),
     new RegExp("^\\W*(?:active|current)\\s+(?:top[- ]secret(?: \\(ts\\))?|secret|ts\\/sci)\\W*$", "i"),
-    new RegExp("^\\W*(?:(?:existing|current|active)\\s+)?(?:top[- ]secret|secret|ts)\\s*\\/?\\s*sci\\b[^\\n]{0,30}\\b(?:polygraph|poly)\\b", "i")
+    new RegExp("^\\W*(?:(?:existing|current|active)\\s+)?(?:top[- ]secret|secret|ts)\\s*\\/?\\s*sci\\b[^\\n]{0,30}\\b(?:polygraph|poly)\\b", "i"),
+    // a requirements-list bullet that is just "US citizenship" / "U.S. citizen"
+    new RegExp("^\\W*" + US + " citizen(?:s|ship)?\\W*$", "i")
   ];
   // Wishes, not requirements: "Top Secret clearance desired". Kept out unless the line also says required/must/ability to.
   var WISH = /\b(?:preferred|desired|a plus|nice to have|bonus)\b/i;
   var MUST = /\b(?:required|must|ability to|able to|eligible)\b/i;
   // "Clearance required: None" and similar say the opposite of a requirement.
-  var NEGATED = /clearance[^\\n]{0,20}\b(?:required|needed)\W{0,3}(?:none|no|n\/a)\b|\bno (?:security )?clearance\b|clearance (?:is )?not (?:required|needed)/i;
+  var NEGATED = /clearance[^\n]{0,40}:\s*(?:no|none|n\/a|not required)\W*$|clearance[^\n]{0,20}\b(?:required|needed)\W{0,3}(?:none|no|n\/a)\b|\bno (?:security )?clearance\b|clearance (?:is )?not (?:required|needed)/i;
   // Equal-opportunity and pay-factor boilerplate is never a requirement.
   var SKIP = /without regard|regardless of|discriminat|equal (employment )?opportunit|\bEEO\b|protected (class|veteran|status)|affirmative action|determined by|based on factors/i;
 
@@ -63,7 +71,7 @@
     for (var i = 0; i < parts.length; i++) {
       var s = parts[i].trim();
       // very long comma lists are keyword spam, not a requirement sentence
-      if (s.length > 12 && s.split(",").length < 9 && matches(s) && !SKIP.test(s) && !NEGATED.test(s) && !(WISH.test(s) && !MUST.test(s)) && out.indexOf(s) < 0) out.push(s);
+      if (s.length > 8 && s.split(",").length < 9 && matches(s) && !SKIP.test(s) && !NEGATED.test(s) && !(WISH.test(s) && !MUST.test(s)) && out.indexOf(s) < 0) out.push(s);
     }
     return out;
   }

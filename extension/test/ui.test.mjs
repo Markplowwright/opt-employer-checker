@@ -179,7 +179,7 @@ test("1.0.4 posting panel: one quoted line, the STEM OPT sentence, employer deta
   OptUI.openPopup(view, anchor, "", "posting");
   const sr = [...document.body.children].find((c) => c.shadowRoot).shadowRoot;
   const text = sr.innerHTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  assert.match(text, /The posting mentions U\.S\. citizenship, a green card or a security clearance\./);
+  assert.match(text, /The posting has a requirement that may need U\.S\. citizenship or a clearance\./);
   assert.match(text, /U\.S\. citizenship is required\./);
   assert.doesNotMatch(text, /Second match/);
   assert.doesNotMatch(text, /- U\.S\./);
