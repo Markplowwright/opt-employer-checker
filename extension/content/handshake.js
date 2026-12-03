@@ -91,8 +91,13 @@
   function titleSlot() { return null; }
   // Handshake's card row stretches the employer name to fill the row, which pushes the chips to the far right.
   // Letting the name keep its own width (flex: 0 1 auto, so it still shrinks with "..." when it is long and never collapses to nothing) puts the chips next to it.
+  // In the open job, the name sits in a narrow column; "nowrap" keeps the chips on the name's line instead of dropping below it.
   function afterPlace(target) {
-    try { if (target && target.kind === "card" && target.anchor && target.anchor.style) target.anchor.style.flex = "0 1 auto"; } catch (e) { /* stay quiet */ }
+    try {
+      if (!target || !target.anchor || !target.anchor.style) return;
+      if (target.kind === "card") target.anchor.style.flex = "0 1 auto";
+      else if (target.kind === "detail" && target.slot) target.anchor.style.whiteSpace = "nowrap";
+    } catch (e) { /* stay quiet */ }
   }
 
   var api = { applies: applies, readCards: readCards, readDetail: readDetail, jobIdFrom: jobIdFrom, titleSlot: titleSlot, afterPlace: afterPlace };

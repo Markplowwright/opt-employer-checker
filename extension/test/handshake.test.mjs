@@ -72,3 +72,10 @@ test("cards: the employer name stops stretching so the chips sit right next to i
   assert.match(c.anchor.getAttribute("style") || "", /flex:\s*0 1 auto/);
   H.afterPlace({ kind: "detail", anchor: c.anchor });         // only cards are touched
 });
+
+test("detail: the name keeps one line so the chips stay beside it in the narrow column", () => {
+  const d = page("x", "<main><div>Acme</div></main>");
+  const a = d.querySelector("div");
+  H.afterPlace({ kind: "detail", anchor: a, slot: { mode: "append", ref: a } });
+  assert.match(a.getAttribute("style") || "", /white-space:\s*nowrap/);
+});

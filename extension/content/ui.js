@@ -108,7 +108,7 @@
     // The detail chips sit in LinkedIn's company row, which spreads its items apart on wide windows.
     // An auto right margin keeps them next to the company name (12px away) and leaves the row's menu on the right.
     // inline: the larger chips sit on the same line, right after the employer name (Handshake's detail pane)
-    var h = shadowHost({ style: compact ? "display:inline-block;vertical-align:middle;margin-left:8px" : inline ? "display:inline-block;vertical-align:middle;margin-left:10px" : "display:block;margin:0 auto 0 12px" });
+    var h = shadowHost({ style: compact ? "display:inline-block;vertical-align:middle;margin-left:8px" : inline ? "display:inline-block;vertical-align:middle;margin-left:12px" : "display:block;margin:0 auto 0 12px" });
     var row = el("div", { class: compact ? "row s" : inline ? "row m i" : "row m" });
     h.sr.appendChild(row);
     var mode = null, ringed = false;
