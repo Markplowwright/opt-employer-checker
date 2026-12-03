@@ -64,8 +64,8 @@ chrome.permissions.onRemoved.addListener((p) => { if (touchesHandshake(p)) syncH
 chrome.runtime.onStartup.addListener(() => { syncHandshake(); });
 chrome.runtime.onInstalled.addListener(async (d) => {
   const on = await syncHandshake();                 // an update clears registered scripts, so put them back
-  // One-time blue line in the panel. People who had an older version see "New: Handshake support" with a pulse;
-  // a fresh install sees "Handshake support" with no pulse (nothing has changed for someone who just arrived).
+  // One-time blue line in the panel, with a short pulse and a dot on the chip to get it noticed. People who had an older
+  // version see "New: Handshake support"; a fresh install sees "Handshake support".
   if (!on && d && d.reason === "update" && older(d.previousVersion, "1.0.5")) await setState({ notice: "show", fresh: false });
   if (!on && d && d.reason === "install") await setState({ notice: "show", fresh: true });
 });

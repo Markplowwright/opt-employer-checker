@@ -44,7 +44,7 @@ test("an update from 1.0.5 or later sets no notice", async () => {
   await c.listeners.installed({ reason: "update", previousVersion: "1.0.5" });
   assert.equal(c.store.opt105, undefined);
 });
-test("a fresh install gets the notice marked fresh (plain wording, no pulse); an update gets it marked not fresh", async () => {
+test("a fresh install gets the notice marked fresh (plain wording); an update gets it marked not fresh", async () => {
   const c = await boot(false);
   await c.listeners.installed({ reason: "install" });
   assert.deepEqual(c.store.opt105, { notice: "show", fresh: true });

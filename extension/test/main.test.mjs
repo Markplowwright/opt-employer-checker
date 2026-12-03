@@ -51,9 +51,10 @@ test("once Handshake is on (or on a fresh install) there is no dot, no pulse and
   assert.doesNotMatch(o.cls, /\bnw\b/);
   assert.equal(o.notice, null);
 });
-test("a fresh install shows the same blue line worded 'Handshake support', with no pulse and no dot", () => {
+test("a fresh install pulses too, and shows the same blue line worded 'Handshake support'; opening the panel stops the pulse", () => {
   const o = run("hsfresh");
-  assert.doesNotMatch(o.cls, /\bnw\b/); assert.doesNotMatch(o.cls, /\bpl\b/);
+  assert.match(o.cls, /\bnw\b/); assert.match(o.cls, /\bpl\b/);
+  assert.doesNotMatch(o.clsAfter, /\bnw\b/);
   assert.equal(o.notice, "Handshake support");
   assert.deepEqual(o.sent, [{ type: "openWhatsNew" }]);
   assert.equal(o.afterDismiss.notice, "dismissed");

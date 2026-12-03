@@ -82,7 +82,7 @@
       });
     }
     if (target.kind === "detail" && rec.shown) {            // the bigger chip: pulse once after an update, then a steady dot
-      var mode = noticeOn() && !st.fresh && !st.seen ? ((st.pulsed || pulsedThisPage) ? "dot" : "pulse") : null;
+      var mode = noticeOn() && !st.seen ? ((st.pulsed || pulsedThisPage) ? "dot" : "pulse") : null;
       if (mode === "pulse") { pulsedThisPage = true; save({ pulsed: true }); }
       rec.ui.flag(mode);
     }
