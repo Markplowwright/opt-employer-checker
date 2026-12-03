@@ -6,7 +6,7 @@ import { createShardClient2 } from "./lib/shards2.js";
 
 const BASE = "https://markplowwright.github.io/opt-employer-checker/";   // About page and privacy policy
 const DATA = BASE + "v2/";                                               // format-2 data; the root tree is format 1, kept for older versions
-const HS_ORIGIN = "https://app.joinhandshake.com/*";
+const HS_ORIGIN = "https://*.joinhandshake.com/*";
 const HS_SCRIPT = { id: "handshake", matches: [HS_ORIGIN], js: ["content/view.js", "content/ui.js", "content/handshake.js", "content/main.js"], runAt: "document_idle", persistAcrossSessions: true };
 const STATE_KEY = "opt105";                                              // "what's new" state shared with the page script
 let clientPromise = null;

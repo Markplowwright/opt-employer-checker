@@ -51,7 +51,7 @@ const arg = process.argv[2];
 let d;
 if (arg === "hs" || arg === "hsnew" || arg === "hsold" || arg === "hsfresh") {
   const storage = arg === "hsfresh" ? { opt105: { notice: "show", fresh: true } } : arg === "hsnew" ? { opt105: { notice: "show" } } : arg === "hsold" ? { opt105: { notice: "done" } } : undefined;
-  d = load({ pathname: "/job-search/7002", search: "", hostname: "app.joinhandshake.com" }, HSPAGE, { handshake: true, storage });
+  d = load({ pathname: "/job-search/7002", search: "", hostname: arg === "hs" ? "umn.joinhandshake.com" : "app.joinhandshake.com" }, HSPAGE, { handshake: true, storage });
   await sleep(900);
   if (arg === "hs") { console.log(JSON.stringify([...d.querySelectorAll("[data-opt-host]")].map((h) => h.shadowRoot ? [...h.shadowRoot.querySelectorAll("button.chip")].map((b) => b.textContent.trim()) : []))); process.exit(0); }
   const hosts = [...d.querySelectorAll("#detail [data-opt-host]")];

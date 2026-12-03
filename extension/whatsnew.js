@@ -1,5 +1,5 @@
 // The "What's new" page. The permission prompt has to be started from an extension page, so the button lives here.
-const ORIGINS = ["https://app.joinhandshake.com/*"];
+const ORIGINS = ["https://*.joinhandshake.com/*"];
 const $ = (id) => document.getElementById(id);
 
 async function refresh() {

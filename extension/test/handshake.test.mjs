@@ -11,6 +11,8 @@ const card = (id, emp, job) => "<div data-hook='job-result-card | " + id + "'><s
 test("applies only on job search and job pages; the job id comes from the address", () => {
   assert.ok(H.applies({ pathname: "/job-search/12108960" }));
   assert.ok(H.applies({ pathname: "/jobs/12108960" }));
+  assert.ok(H.applies({ pathname: "/stu/jobs/12108960" }));
+  assert.ok(H.applies({ pathname: "/stu/job-search" }));
   assert.ok(!H.applies({ pathname: "/home" }));
   assert.ok(!H.applies({ pathname: "/stu/events" }));
   assert.equal(H.jobIdFrom({ pathname: "/job-search/12108960" }), "12108960");

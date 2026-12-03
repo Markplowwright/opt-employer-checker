@@ -21,7 +21,7 @@ OPT Employer Checker adds two small chips next to the employer on LinkedIn job p
 • Orange "U.S. citizen / clearance" chip: shown on a job (and on its card in the list, once you have opened it) when the posting itself states a citizenship, green card, clearance or similar requirement. It quotes one line from the posting and says to check with the employer. It is a hint, not a verdict, and a missing chip does not mean the job is open to you.
 
 HANDSHAKE (OPTIONAL)
-Handshake support is off until you turn it on. The first time you open a chip panel you will see a "Handshake support" line with a Turn on button (the "Handshake settings" link at the bottom of every panel opens the same page). Chrome then asks you to allow the extension on app.joinhandshake.com, and you can turn it off again at any time. On Handshake it shows the E-Verify and H-1B chips; the orange citizen / clearance chip is LinkedIn only.
+Handshake support is off until you turn it on. The first time you open a chip panel you will see a "Handshake support" line with a Turn on button (the "Handshake settings" link at the bottom of every panel opens the same page). Chrome then asks you to allow the extension on joinhandshake.com (this covers school-specific Handshake addresses too), and you can turn it off again at any time. On Handshake it shows the E-Verify and H-1B chips; the orange citizen / clearance chip is LinkedIn only.
 
 Click a chip for the details: enrollment dates, a few years of H-1B history, the data date, and links to the official sources.
 
@@ -60,7 +60,7 @@ Show E-Verify enrollment and H-1B petition information next to employer names on
 **Permission justifications** (the manifest has the `scripting` and `storage` permissions, these host accesses, and one optional host access; none of them shows an install warning except the LinkedIn one):
 - `scripting`: to start the page scripts on Handshake only after the user has turned Handshake on from the extension's What's new page, and to switch them off when the user turns it off. It is not used on any other site.
 - `storage`: to remember, on this computer only, whether the one-time "Handshake support" notice has been shown or dismissed. Nothing is sent anywhere.
-- Optional host access `https://app.joinhandshake.com/*`: requested only when the user clicks "Turn on Handshake" on the extension's own page, to read the employer name on Handshake job pages and draw the E-Verify and H-1B chips next to it. The user can turn it off at any time. The extension does not click, apply, message or change anything on Handshake.
+- Optional host access `https://*.joinhandshake.com/*` (Handshake and the school-specific Handshake addresses): requested only when the user clicks "Turn on Handshake" on the extension's own page, to read the employer name on Handshake job pages and draw the E-Verify and H-1B chips next to it. The user can turn it off at any time. The extension does not click, apply, message or change anything on Handshake.
 - `https://www.linkedin.com/*`: to read the employer name and the job description on the LinkedIn job page being viewed and to draw the E-Verify, H-1B and citizenship/clearance chips next to it. The description is read locally to look for requirement lines and is never sent anywhere. The extension does nothing on any other site.
 - `https://markplowwright.github.io/*`: to download the extension's public data files (static JSON) from the project's data site. Only a 3-character hash prefix is requested, never the company name.
 

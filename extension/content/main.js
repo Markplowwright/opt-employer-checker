@@ -3,7 +3,7 @@
 (function () {
   if (window.__optEmployerChecker) return;
   // One reader per site: Handshake's when the page is Handshake (it is only injected there), LinkedIn's otherwise.
-  var R = (typeof OptHandshake !== "undefined" && location.hostname === "app.joinhandshake.com") ? OptHandshake : (typeof OptReader !== "undefined" ? OptReader : null);
+  var R = (typeof OptHandshake !== "undefined" && /(^|\.)joinhandshake\.com$/.test(location.hostname)) ? OptHandshake : (typeof OptReader !== "undefined" ? OptReader : null);
   if (!R) return;
   window.__optEmployerChecker = true;
 

@@ -11,7 +11,7 @@
     "https://markplowwright.github.io/*"
   ],
   "optional_host_permissions": [
-    "https://app.joinhandshake.com/*"
+    "https://*.joinhandshake.com/*"
   ],
   "background": {
     "service_worker": "background.js",

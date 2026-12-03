@@ -1,4 +1,4 @@
-// Reads employers from Handshake job pages (app.joinhandshake.com). Classic script (no imports) so it can run as a
+// Reads employers from Handshake job pages (app.joinhandshake.com and school addresses like school.joinhandshake.com). Classic script (no imports) so it can run as a
 // content script and also be loaded in Node tests. Fails quiet: if Handshake changes its page, it returns nothing.
 //
 // Handshake's class names are generated and change, so nothing here uses them. Stable signals used instead:
@@ -10,7 +10,7 @@
 (function (root) {
   var CARD = "[data-hook^='job-result-card']";
   var CARD_HOOK = /^job-result-card \| (\d+)$/;
-  var PATHS = /^\/(job-search|jobs)(\/|$)/;
+  var PATHS = /^\/(stu\/)?(job-search|jobs)(\/|$)/;
   var TITLE = /^(.+?)\s*\|\s*(.+?)\s*\|\s*Handshake$/;
   var NOT_EMPLOYER = /^(promoted|new|top match|featured|sponsored)$/i;
 

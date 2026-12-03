@@ -58,7 +58,7 @@ test("a fresh install with Handshake already allowed sets no notice", async () =
 });
 test("turning Handshake on registers the page scripts, marks the notice done and starts them in open tabs", async () => {
   const c = await boot(true);
-  await c.listeners.added({ origins: ["https://app.joinhandshake.com/*"] });
+  await c.listeners.added({ origins: ["https://*.joinhandshake.com/*"] });
   assert.equal(c.registered.length, 1);
   assert.deepEqual(c.registered[0].js, ["content/view.js", "content/ui.js", "content/handshake.js", "content/main.js"]);
   assert.equal(c.store.opt105.notice, "done");
@@ -69,9 +69,9 @@ test("other permissions do nothing; turning Handshake off removes the scripts", 
   const c = await boot(true);
   await c.listeners.added({ origins: ["https://example.com/*"] });
   assert.equal(c.registered.length, 0);
-  await c.listeners.added({ origins: ["https://app.joinhandshake.com/*"] });
+  await c.listeners.added({ origins: ["https://*.joinhandshake.com/*"] });
   c.granted = false;
-  await c.listeners.removed({ origins: ["https://app.joinhandshake.com/*"] });
+  await c.listeners.removed({ origins: ["https://*.joinhandshake.com/*"] });
   await new Promise((r) => setTimeout(r, 20));
   assert.equal(c.registered.length, 0);
 });
@@ -90,7 +90,7 @@ test("the page script's 'Turn on' message opens the What's new page", async () =
 
 test("manifest: Handshake is optional only, so an update cannot disable the extension for existing users", () => {
   assert.equal(manifest.version, "1.0.5");
-  assert.deepEqual(manifest.optional_host_permissions, ["https://app.joinhandshake.com/*"]);
+  assert.deepEqual(manifest.optional_host_permissions, ["https://*.joinhandshake.com/*"]);
   assert.deepEqual(manifest.host_permissions, ["https://markplowwright.github.io/*"]);
   assert.deepEqual([...manifest.permissions].sort(), ["scripting", "storage"]);   // neither shows an install warning
   for (const cs of manifest.content_scripts) for (const m of cs.matches) assert.ok(!/joinhandshake/.test(m), "Handshake must not be a static content script");
