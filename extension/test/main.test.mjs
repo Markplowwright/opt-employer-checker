@@ -28,3 +28,26 @@ test("two cards with the same title: neither is guessed, then only the card the 
   assert.deepEqual(after[0], ["E-Verify", "H-1B 50"]);
   assert.deepEqual(after[1], ["Citizen / clearance"]);
 });
+
+// ---- Handshake and the "what's new" marker ----
+test("Handshake: the open job and the cards each get E-Verify and H-1B chips; the card footer is not a card", () => {
+  const c = run("hs");   // page order: card 1, card 2, then the detail pane
+  assert.equal(c.length, 3);
+  for (const chips of c) { assert.match(chips[0], /E-Verify/); assert.match(chips[1], /H-1B/); }
+});
+test("after an update the detail chip pulses with a dot; opening the panel shows the Handshake line and stops the pulse", () => {
+  const o = run("hsnew");
+  assert.match(o.cls, /\bnw\b/); assert.match(o.cls, /\bpl\b/);
+  assert.equal(o.stored.pulsed, true);
+  assert.equal(o.notice, "New: Handshake support");
+  assert.equal(o.afterOpen.seen, true);
+  assert.deepEqual(o.sent, [{ type: "openWhatsNew" }]);          // "Turn on" asks the worker to open the What's new page
+  assert.equal(o.afterDismiss.notice, "dismissed");
+  assert.equal(o.noticeGone, true);
+  assert.doesNotMatch(o.clsAfter, /\bnw\b/);                      // no dot once the panel was opened
+});
+test("once Handshake is on (or on a fresh install) there is no dot, no pulse and no line", () => {
+  const o = run("hsold");
+  assert.doesNotMatch(o.cls, /\bnw\b/);
+  assert.equal(o.notice, null);
+});
