@@ -14,6 +14,7 @@
     ".row.s button.chip{min-height:20px;gap:3px;padding:0 7px 0 4px;font-size:11px}",
     ".row.s button.chip.plain{padding:0 7px}",
     ".row.m{gap:4px 6px}",
+    ".row.i{margin:0}",
     ".row.m button.chip{min-height:22px;gap:4px;padding:0 8px 0 5px;font-size:11px}",
     ".row.m button.chip.plain{padding:0 8px}",
     "button.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 6px;border:0;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;line-height:1}",
@@ -55,7 +56,18 @@
     ".ft{display:flex;flex-direction:column;gap:5px;padding:11px 14px 13px;background:#f7f9fb;border-top:1px solid #e6e9ee;font-size:11.5px;line-height:1.5;color:#5a6472}",
     ".q{border-left:3px solid #e0a47a;background:#fff8f2;padding:8px 10px;border-radius:6px;font-size:12.5px;line-height:1.45;color:#3b4450;overflow-wrap:anywhere}",
     ".q[hidden]{display:none}",
-    ".ft a{color:#1f5fbf}"
+    ".ft a{color:#1f5fbf}",
+    "button.lk{align-self:flex-start;border:0;background:transparent;padding:0;font-size:11.5px;color:#1f5fbf;text-decoration:underline;cursor:pointer}",
+    "button.chip.nw{position:relative}",
+    "button.chip.nw::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#1f5fbf;border:2px solid #fff}",
+    "button.chip.pl{animation:optring 1.6s ease-out 3}",
+    "@keyframes optring{0%{box-shadow:0 0 0 0 rgba(31,95,191,.6)}100%{box-shadow:0 0 0 9px rgba(31,95,191,0)}}",
+    "@media (prefers-reduced-motion:reduce){button.chip.pl{animation:none}}",
+    ".nt{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 12px;border-radius:10px;background:#e6edfa;color:#1b3a80;font-size:12.5px;font-weight:600}",
+    ".nt .nl{flex:1}",
+    "button.nb{border:0;background:#1f5fbf;color:#fff;border-radius:8px;min-height:28px;padding:0 12px;font-size:12px;font-weight:600;cursor:pointer}",
+    "button.nx{width:28px;height:28px;border:0;background:transparent;border-radius:6px;color:#1b3a80;cursor:pointer;display:flex;align-items:center;justify-content:center}",
+    "button.nb:focus-visible,button.nx:focus-visible{outline:2px solid #1f5fbf;outline-offset:2px}"
   ].join("\n");
 
   function el(tag, props, kids) {
@@ -92,14 +104,26 @@
   // ---- chips next to an employer name ----
   // compact = small chips that sit on the job title line of a list card; full size is used beside the employer
   // name in the detail pane / single job page.
-  function createChips(compact) {
+  function createChips(compact, inline) {
     // The detail chips sit in LinkedIn's company row, which spreads its items apart on wide windows.
     // An auto right margin keeps them next to the company name (12px away) and leaves the row's menu on the right.
-    var h = shadowHost({ style: compact ? "display:inline-block;vertical-align:middle;margin-left:8px" : "display:block;margin:0 auto 0 12px" });
-    var row = el("div", { class: compact ? "row s" : "row m" });
+    // inline: the larger chips sit on the same line, right after the employer name (Handshake's detail pane)
+    var h = shadowHost({ style: compact ? "display:inline-block;vertical-align:middle;margin-left:8px" : inline ? "display:inline-block;vertical-align:middle;margin-left:12px" : "display:block;margin:0 auto 0 12px" });
+    var row = el("div", { class: compact ? "row s" : inline ? "row m i" : "row m" });
     h.sr.appendChild(row);
+    var mode = null, ringed = false;
+    // "What's new" marker on the first real chip: "pulse" = one short ring animation plus the dot, "dot" = the dot only, null = nothing.
+    function paint() {
+      var b = row.querySelector("button.chip");
+      if (!b || b.disabled) return;
+      var on = mode === "pulse" || mode === "dot";
+      b.classList.toggle("nw", on);
+      if (!on) b.classList.remove("pl");
+      else if (mode === "pulse" && !ringed) { ringed = true; b.classList.add("pl"); }
+    }
     return {
       host: h.host,
+      flag: function (m) { mode = m; paint(); },
       showBusy: function () {
         row.textContent = "";
         row.appendChild(el("button", { class: "chip plain", disabled: "", "aria-label": "Checking this employer", style: "background:" + TONES.busy[0] + ";color:" + TONES.busy[1] + ";cursor:default" }, ["OPT check…"]));
@@ -110,6 +134,7 @@
           var bp = el("button", { class: "chip", title: "This posting has a requirement that may need U.S. citizenship or a clearance", "aria-label": "This posting has a requirement that may need U.S. citizenship or a clearance. Open details", style: "background:" + TONES.post[0] + ";color:" + TONES.post[1] }, [circleIcon("post", 12), compact ? "Citizen / clearance" : "U.S. citizen / clearance"]);
           bp.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(bp, "posting"); });
           row.appendChild(bp);
+          paint();
           return;
         }
         var t = TONES[view.tone] || TONES.none;
@@ -122,6 +147,7 @@
           b2.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); onOpen(b2, "h1b"); });
           row.appendChild(b2);
         }
+        paint();
       }
     };
   }
@@ -236,7 +262,14 @@
     return d;
   }
 
-  function openPopup(view, anchor, summaryText, which) {
+  // A quiet footer link that opens the extension's What's new page, where Handshake is turned on or off.
+  function handshakeLink() {
+    var b = el("button", { class: "lk", type: "button" }, ["Handshake settings"]);
+    b.addEventListener("click", function () { try { chrome.runtime.sendMessage({ type: "openWhatsNew" }); } catch (e) { /* stay quiet */ } });
+    return b;
+  }
+
+  function openPopup(view, anchor, summaryText, which, notice) {
     closePopup();
     var h = shadowHost(), toggleRefit = null;
     var pop = el("div", { class: "pop", role: "dialog", "aria-label": "Employer details for " + view.name });
@@ -248,6 +281,16 @@
     var P = !!(view.posting && view.posting.lines && view.posting.lines.length);
     var LBL = P ? ["Show employer details", "Hide employer details"] : ["Show details", "Hide details"];
     var body = el("div", { class: "bd" });
+    if (notice) {                                    // one-time "what's new" line: turn on Handshake, or dismiss
+      var nt = el("div", { class: "nt" });
+      var turn = el("button", { class: "nb" }, ["Turn on"]);
+      var nx = el("button", { class: "nx", "aria-label": "Dismiss" }, [svg("M6 6l12 12|M18 6L6 18", 14)]);
+      turn.addEventListener("click", function () { if (notice.onTurnOn) notice.onTurnOn(); });
+      nx.addEventListener("click", function () { nt.remove(); if (notice.onDismiss) notice.onDismiss(); if (toggleRefit) toggleRefit(); });
+      nt.appendChild(el("span", { class: "nl", text: notice.label || "New: Handshake support" }));
+      nt.appendChild(turn); nt.appendChild(nx);
+      body.appendChild(nt);
+    }
     body.appendChild(el("div", { style: "display:flex;flex-direction:column;gap:4px" }, [
       el("div", { class: "lbl", text: "Employer on this page" }),
       el("div", { class: "emp", text: view.name }),
@@ -306,6 +349,7 @@
     pop.appendChild(el("div", { class: "ft" }, [
       el("div", null, ["Data as of " + (view.dataDate || "unknown") + " · ", src1, " · ", src2]),
       el("div", { text: "Read the full job description for citizenship, clearance, or sponsorship requirements." }),
+      handshakeLink(),
       el("div", { text: "Unofficial. Not affiliated with DHS or USCIS. This can’t guarantee an I-983 will be accepted. Ask your DSO." })
     ]));
     h.sr.appendChild(pop);

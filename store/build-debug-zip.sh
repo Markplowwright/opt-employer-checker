@@ -5,7 +5,7 @@ set -e
 VERSION=$(sed -n 's/.*"version": "\([^"]*\)".*/\1/p' extension/manifest.json | head -1)
 OUT="opt-employer-checker-$VERSION-debug.zip"
 TMP=$(mktemp -d)
-cp -r extension/manifest.json extension/background.js extension/content extension/lib "$TMP"/
+cp -r extension/manifest.json extension/background.js extension/whatsnew.html extension/whatsnew.js extension/content extension/lib "$TMP"/
 mkdir -p "$TMP/icons" && cp extension/icons/icon-16.png extension/icons/icon-32.png extension/icons/icon-48.png extension/icons/icon-128.png "$TMP/icons/"
 cp store/debug/debug.js "$TMP/content/debug.js"
 # load debug.js just before main.js

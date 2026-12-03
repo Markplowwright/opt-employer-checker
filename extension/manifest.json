@@ -1,11 +1,17 @@
 {
   "manifest_version": 3,
   "name": "OPT Employer Checker",
-  "version": "1.0.4",
-  "description": "Shows E-Verify and H-1B facts next to employers on LinkedIn job pages. Unofficial; not legal advice.",
-  "permissions": [],
+  "version": "1.0.5",
+  "description": "E-Verify and H-1B facts next to employers on LinkedIn job pages, and on Handshake if you turn it on. Unofficial; not legal advice.",
+  "permissions": [
+    "scripting",
+    "storage"
+  ],
   "host_permissions": [
     "https://markplowwright.github.io/*"
+  ],
+  "optional_host_permissions": [
+    "https://*.joinhandshake.com/*"
   ],
   "background": {
     "service_worker": "background.js",
