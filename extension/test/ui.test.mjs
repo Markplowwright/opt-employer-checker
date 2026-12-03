@@ -187,3 +187,8 @@ test("1.0.4 posting panel: one quoted line, the STEM OPT sentence, employer deta
   assert.match(text, /Show employer details/);
   assert.match(text, /Read the full job description for citizenship, clearance, or sponsorship requirements\./);
 });
+
+test("every panel footer has a 'Handshake settings' link that asks the worker to open the What's new page", () => {
+  assert.match(src, /"Handshake settings"/);
+  assert.match(src, /sendMessage\(\{ type: "openWhatsNew" \}\)/);
+});

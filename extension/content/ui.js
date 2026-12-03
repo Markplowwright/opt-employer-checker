@@ -56,6 +56,7 @@
     ".q{border-left:3px solid #e0a47a;background:#fff8f2;padding:8px 10px;border-radius:6px;font-size:12.5px;line-height:1.45;color:#3b4450;overflow-wrap:anywhere}",
     ".q[hidden]{display:none}",
     ".ft a{color:#1f5fbf}",
+    "button.lk{align-self:flex-start;border:0;background:transparent;padding:0;font-size:11.5px;color:#1f5fbf;text-decoration:underline;cursor:pointer}",
     "button.chip.nw{position:relative}",
     "button.chip.nw::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#1f5fbf;border:2px solid #fff}",
     "button.chip.pl{animation:optring 1.6s ease-out 3}",
@@ -259,6 +260,13 @@
     return d;
   }
 
+  // A quiet footer link that opens the extension's What's new page, where Handshake is turned on or off.
+  function handshakeLink() {
+    var b = el("button", { class: "lk", type: "button" }, ["Handshake settings"]);
+    b.addEventListener("click", function () { try { chrome.runtime.sendMessage({ type: "openWhatsNew" }); } catch (e) { /* stay quiet */ } });
+    return b;
+  }
+
   function openPopup(view, anchor, summaryText, which, notice) {
     closePopup();
     var h = shadowHost(), toggleRefit = null;
@@ -339,6 +347,7 @@
     pop.appendChild(el("div", { class: "ft" }, [
       el("div", null, ["Data as of " + (view.dataDate || "unknown") + " · ", src1, " · ", src2]),
       el("div", { text: "Read the full job description for citizenship, clearance, or sponsorship requirements." }),
+      handshakeLink(),
       el("div", { text: "Unofficial. Not affiliated with DHS or USCIS. This can’t guarantee an I-983 will be accepted. Ask your DSO." })
     ]));
     h.sr.appendChild(pop);
