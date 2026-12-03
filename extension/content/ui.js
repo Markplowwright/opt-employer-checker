@@ -14,6 +14,7 @@
     ".row.s button.chip{min-height:20px;gap:3px;padding:0 7px 0 4px;font-size:11px}",
     ".row.s button.chip.plain{padding:0 7px}",
     ".row.m{gap:4px 6px}",
+    ".row.i{margin:0}",
     ".row.m button.chip{min-height:22px;gap:4px;padding:0 8px 0 5px;font-size:11px}",
     ".row.m button.chip.plain{padding:0 8px}",
     "button.chip{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 10px 0 6px;border:0;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;line-height:1}",
@@ -103,11 +104,12 @@
   // ---- chips next to an employer name ----
   // compact = small chips that sit on the job title line of a list card; full size is used beside the employer
   // name in the detail pane / single job page.
-  function createChips(compact) {
+  function createChips(compact, inline) {
     // The detail chips sit in LinkedIn's company row, which spreads its items apart on wide windows.
     // An auto right margin keeps them next to the company name (12px away) and leaves the row's menu on the right.
-    var h = shadowHost({ style: compact ? "display:inline-block;vertical-align:middle;margin-left:8px" : "display:block;margin:0 auto 0 12px" });
-    var row = el("div", { class: compact ? "row s" : "row m" });
+    // inline: the larger chips sit on the same line, right after the employer name (Handshake's detail pane)
+    var h = shadowHost({ style: compact ? "display:inline-block;vertical-align:middle;margin-left:8px" : inline ? "display:inline-block;vertical-align:middle;margin-left:10px" : "display:block;margin:0 auto 0 12px" });
+    var row = el("div", { class: compact ? "row s" : inline ? "row m i" : "row m" });
     h.sr.appendChild(row);
     var mode = null, ringed = false;
     // "What's new" marker on the first real chip: "pulse" = one short ring animation plus the dot, "dot" = the dot only, null = nothing.

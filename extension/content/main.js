@@ -60,14 +60,15 @@
   function place(target, kind, lines) {
     var rec = chips.get(target.anchor);
     if (!rec || !rec.ui.host.isConnected) {
-      var ui = OptUI.createChips(kind === "card");
+      var ui = OptUI.createChips(kind === "card", kind === "detail" && !!target.slot);
       rec = { name: null, ui: ui };
       chips.set(target.anchor, rec);
-      var slot = kind === "card" && target.card ? R.titleSlot(target.card, target.anchor) : null;
+      var slot = kind === "card" && target.card ? R.titleSlot(target.card, target.anchor) : (kind === "detail" && target.slot ? target.slot : null);
       if (slot && slot.mode === "append") slot.ref.appendChild(ui.host);
       else if (slot) slot.ref.insertAdjacentElement("afterend", ui.host);
       else target.anchor.insertAdjacentElement("afterend", ui.host);
     }
+    if (R.afterPlace) R.afterPlace(target);
     var pkey = lines ? lines[0] : "";
     if (rec.name !== target.name || rec.shown !== !!results[target.name] || rec.post !== pkey) {
       rec.name = target.name; rec.post = pkey;
@@ -105,7 +106,7 @@
             getText: function () { var ds = R.readDescription(document, location); return ds ? ds.text : ""; } });
         } catch (e2) { open = { lines: undefined, wait: false }; }
       }
-      if (d) targets.push({ anchor: d.anchor, name: d.name, kind: "detail", lines: open.lines || null });
+      if (d) targets.push({ anchor: d.anchor, name: d.name, kind: "detail", lines: open.lines || null, slot: d.slot || null });
       if (open.wait) setTimeout(schedule, 500);      // the page may be mid-update with nothing left to trigger a scan
       if (!targets.length) return;
       var need = [];

@@ -51,3 +51,24 @@ test("a page with no job heading or no employer reads nothing", () => {
   assert.equal(H.readDetail(page("Jobs | Handshake", "<main><h1>Some Job</h1></main>")), null);
   assert.deepEqual(H.readCards(page("x", "<main></main>")), []);
 });
+
+test("detail: the chips go inside the employer name element (same line), and the reader still finds the name after they are there", () => {
+  const d = page("Jobs | Handshake", "<main><div><div><div>Darien Public Schools</div><div>K-12 Education</div></div><a href='/jobs/1'><h1>IT Support Specialist</h1></a></div></main>");
+  const r = H.readDetail(d);
+  assert.deepEqual([r.slot.mode, r.slot.ref === r.anchor], ["append", true]);
+  const host = d.createElement("div"); host.setAttribute("data-opt-host", "1");
+  r.anchor.appendChild(host);                                   // what the page script does
+  const again = H.readDetail(d);
+  assert.equal(again.name, "Darien Public Schools");
+  assert.equal(again.anchor, r.anchor);                         // not "K-12 Education", not the chips
+  const cards = H.readCards(page("x", "<main><div data-hook='job-result-card | 5'><span>FSI</span><div>Job</div></div></main>"));
+  assert.equal(cards[0].name, "FSI");
+});
+
+test("cards: the employer name stops stretching so the chips sit right next to it", () => {
+  const d = page("x", "<main><div data-hook='job-result-card | 5'><span>FSI</span><div>Job</div></div></main>");
+  const c = H.readCards(d)[0];
+  H.afterPlace({ kind: "card", anchor: c.anchor });
+  assert.match(c.anchor.getAttribute("style") || "", /flex:\s*0 1 auto/);
+  H.afterPlace({ kind: "detail", anchor: c.anchor });         // only cards are touched
+});

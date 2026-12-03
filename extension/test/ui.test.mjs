@@ -17,7 +17,7 @@ test("list-card chips stay inline on the title line", () => {
 test("detail chips use the medium size (22px), list cards the small one (20px)", () => {
   assert.match(src, /\.row\.m button\.chip\{min-height:22px/);
   assert.match(src, /\.row\.s button\.chip\{min-height:20px/);
-  assert.match(src, /class: compact \? "row s" : "row m"/);
+  assert.match(src, /class: compact \? "row s" : inline \? "row m i" : "row m"/);
 });
 
 test("popup title bar is a drag handle and the popup is clamped inside the window", async () => {

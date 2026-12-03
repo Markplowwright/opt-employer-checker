@@ -21,11 +21,16 @@
     return m ? m[1] : "";
   }
 
+  // A text element. Our own chips are put inside the employer name element, so children that are our chips do not count.
+  function isLeaf(e) {
+    for (var i = 0; i < e.children.length; i++) if (!e.children[i].hasAttribute("data-opt-host")) return false;
+    return true;
+  }
   // The first piece of text inside el that could be an employer name (skips one-letter logo placeholders and badges).
   function firstLeaf(el) {
     var all = el.querySelectorAll("*");
     for (var i = 0; i < all.length; i++) {
-      if (all[i].children.length) continue;
+      if (!isLeaf(all[i]) || all[i].hasAttribute("data-opt-host")) continue;
       var t = clean(all[i].textContent);
       if (t.length > 1 && !NOT_EMPLOYER.test(t)) return all[i];
     }
@@ -66,7 +71,7 @@
         name = tm[2];
         for (var node = h.parentElement, up = 0; node && up < 6 && !anchor; node = node.parentElement, up++) {
           var leaves = node.querySelectorAll("*");
-          for (var i = 0; i < leaves.length; i++) if (!leaves[i].children.length && clean(leaves[i].textContent) === name) { anchor = leaves[i]; break; }
+          for (var i = 0; i < leaves.length; i++) if (isLeaf(leaves[i]) && !leaves[i].hasAttribute("data-opt-host") && clean(leaves[i].textContent) === name) { anchor = leaves[i]; break; }
         }
       }
       if (!name || !anchor) {                                       // search page: the employer block is just above the title
@@ -77,14 +82,20 @@
         }
       }
       if (!name) return null;
-      return { el: h, anchor: anchor || h, name: name };
+      // The chips go inside the employer name element so they sit on the same line, right after the name.
+      return { el: h, anchor: anchor || h, name: name, slot: anchor ? { mode: "append", ref: anchor } : null };
     } catch (e) { return null; }
   }
 
   // Cards have no special place for chips: they go right after the employer name.
   function titleSlot() { return null; }
+  // Handshake's card row stretches the employer name to fill the row, which pushes the chips to the far right.
+  // Letting the name keep its own width (flex: 0 1 auto, so it still shrinks with "..." when it is long and never collapses to nothing) puts the chips next to it.
+  function afterPlace(target) {
+    try { if (target && target.kind === "card" && target.anchor && target.anchor.style) target.anchor.style.flex = "0 1 auto"; } catch (e) { /* stay quiet */ }
+  }
 
-  var api = { applies: applies, readCards: readCards, readDetail: readDetail, jobIdFrom: jobIdFrom, titleSlot: titleSlot };
+  var api = { applies: applies, readCards: readCards, readDetail: readDetail, jobIdFrom: jobIdFrom, titleSlot: titleSlot, afterPlace: afterPlace };
   root.OptHandshake = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
