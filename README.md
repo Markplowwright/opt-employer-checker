@@ -2,7 +2,7 @@
 
 A free Chrome extension that shows **E-Verify** and **H-1B** information next to employers on LinkedIn job pages, so F-1 and STEM OPT job seekers can spot problems *before* they accept an offer.
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod)** (v1.0.3, free)
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod)** (v1.0.4, free)
 
 > **It cannot tell you an employer will sign an I-983.** This is not legal advice. Your DSO is the authority. Unofficial: not affiliated with DHS, USCIS, E-Verify or LinkedIn.
 
@@ -27,6 +27,7 @@ Click a chip for the details: enrollment dates, a few years of H-1B history, the
 ## Rules the extension follows
 
 - **Green only for an exact name match** after normalizing (case, accents, punctuation, "&" and "and", "The", trailing Inc/LLC and similar), or for a brand (doing-business-as) name that E-Verify lists for one employer only; the panel then names the legal employer. A DBA listed by two or more unrelated employers is not matched. Anything else is a lead and is shown **purple** with the legal name: a name that differs only by punctuation, a match without a trailing "US", a match without or inside brackets, or one part of a name split at a comma. A related name's own status is shown, never copied to another company.
+- **Orange "U.S. citizen / clearance" chip** means the job posting itself states a citizenship, green card, clearance or similar requirement. It replaces the E-Verify and H-1B chips on that job, quotes one line from the posting, and says to check with the employer. It is a hint, not a verdict.
 - **Amber H-1B chip** means this exact name had approvals in earlier years but none in the latest full fiscal year. It is a prompt to look closer, not a verdict: the employer may have stopped filing or may file under another name.
 - **Amber** (E-Verify) means enrolled but look closer: the dashboard lists an end date that is still in the future, or the record says open although an end date has passed.
 - "Not found" and "couldn't check" are always shown as such, never as a "no".
@@ -73,4 +74,4 @@ The code is [MIT licensed](LICENSE). The data comes from public U.S. government 
 
 ## Status
 
-Version 1.0.3, [live on the Chrome Web Store](https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod). First released 2026-11-21; 1.0.1 added a popup you can drag by its title bar; 1.0.2 adds related-name (purple) and amber chips and long enrollment lists collapse to two rows; 1.0.3 shows a quiet H-1B result as an amber chip with the exclamation icon, adds the hiring-site line, and folds old ended enrollments away. LinkedIn only. Next: an employer search page, more job sites, regular data refreshes.
+Version 1.0.4, [live on the Chrome Web Store](https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod). First released 2026-11-21; 1.0.1 added a popup you can drag by its title bar; 1.0.2 adds related-name (purple) and amber chips and long enrollment lists collapse to two rows; 1.0.3 shows a quiet H-1B result as an amber chip with the exclamation icon, adds the hiring-site line, and folds old ended enrollments away; 1.0.4 reads the job description on the page (locally) and shows an orange "U.S. citizen / clearance" chip when the posting states a citizenship, green card or clearance requirement. LinkedIn only. Next: an employer search page, more job sites, regular data refreshes.

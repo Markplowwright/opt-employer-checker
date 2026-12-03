@@ -25,7 +25,7 @@ a{color:#1d4f91}
 .note{background:#f6f1e4;border:1px solid #e4d7b5;border-radius:10px;padding:.8rem 1rem;margin:1.2rem 0}
 .chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}
 .chip svg{margin-left:-4px}
-.chip.h{background:#e6edfa;color:#1b3a80}.chip.ok{background:#e1f3e8;color:#0d5c33}.chip.ended{background:#fcefd2;color:#7a4300}.chip.none{background:#e9ecf0;color:#3b4450}.chip.warn{background:#fff1b8;color:#5c4500}.chip.related{background:#ece7fb;color:#4b2a99}.chip.error{background:#fbe3df;color:#8a1f11}
+.chip.h{background:#e6edfa;color:#1b3a80}.chip.ok{background:#e1f3e8;color:#0d5c33}.chip.ended{background:#fcefd2;color:#7a4300}.chip.none{background:#e9ecf0;color:#3b4450}.chip.warn{background:#fff1b8;color:#5c4500}.chip.related{background:#ece7fb;color:#4b2a99}.chip.error{background:#fbe3df;color:#8a1f11}.chip.post{background:#ffe0cc;color:#7a2a00}
 h3{font-size:1rem;margin:1.2rem 0 .2rem}
 .chipdoc dt{margin-top:.9rem}.chipdoc dd{margin-top:.35rem}
 .sm{font-size:.88rem;color:var(--muted)}
@@ -54,13 +54,13 @@ code{background:#f1f3f6;padding:.05rem .3rem;border-radius:4px;font-size:.9em}
 
   <div class="install">
     <a class="btn" href="https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod" rel="noopener">Add to Chrome (free)</a>
-    <p class="sm">Now available on the Chrome Web Store. Version 1.0.3. Works on LinkedIn job pages in Chrome. No account, no ads, no tracking.</p>
+    <p class="sm">Now available on the Chrome Web Store. Version 1.0.4. Works on LinkedIn job pages in Chrome. No account, no ads, no tracking.</p>
   </div>
 
   <div class="note"><strong>Please read:</strong> this tool cannot guarantee that an employer will sign an I-983, and it is not legal advice. Your DSO is the authority. Ask your DSO.</div>
 
   <h2>What you see on LinkedIn</h2>
-  <p>Two small chips appear next to the employer name. These are the real chips, so you know what to look for.</p>
+  <p>Two small chips appear next to the employer name, or one orange chip when the job posting states a citizenship or clearance requirement. These are the real chips, so you know what to look for.</p>
 
   <h3>E-Verify chip</h3>
   <dl class="chipdoc">
@@ -92,6 +92,11 @@ code{background:#f1f3f6;padding:.05rem .3rem;border-radius:4px;font-size:.9em}
     <dd>Amber: this exact name had H-1B approvals in earlier years but none in the latest full fiscal year. The employer may have stopped filing, or may file under another name. It is a prompt to look closer, not a verdict.</dd>
     <dt><span class="chip h">H-1B: 294 · FY2025</span> <span class="sm">on a purple match</span></dt>
     <dd>On a related-name match the count belongs to the related name, and the panel says so. H-1B numbers cover the whole employer, not your role, and past filings do not promise future sponsorship.</dd>
+  </dl>
+  <h3>Job posting chip</h3>
+  <dl class="chipdoc">
+    <dt><span class="chip post"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 15.8v.4"/></svg>U.S. citizen / clearance</span></dt>
+    <dd>Orange: the job posting itself states a U.S. citizenship, green card, security clearance or similar requirement, for example "U.S. citizenship required" or an active TS/SCI. This chip replaces the E-Verify and H-1B chips on that job. Click it to see one line quoted from the posting. <strong>It is a hint, not a verdict.</strong> Read the full job description and check with the employer. No chip does not mean the job is open to you.</dd>
   </dl>
   <p class="sm">On crowded LinkedIn lists the chips are shorter (for example "E-Verify" and "H-1B 12") so they fit on the card. Open the chip for the full wording.</p>
 
