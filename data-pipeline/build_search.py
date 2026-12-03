@@ -16,7 +16,7 @@ E-Verify still appears.
 Row (JSON array), see ROW_FIELDS:
   key, display name, E-Verify records, E-Verify records open, largest size code, states (up to 6),
   latest enrollment year, H-1B approvals in the last full fiscal year, H-1B approvals in the
-  current (partial) fiscal year, staffing hint (0/1)
+  current (partial) fiscal year, staffing hint (0/1), approvals in any earlier year (0/1)
 E-Verify status is derived by the page: 0 records = not found, any open = enrolled, else ended.
 
 Usage: python build_search.py <build_dir> <h1b_dir> <out_dir> [rows_per_chunk]
@@ -29,7 +29,7 @@ import sys
 ROWS_PER_CHUNK = 3000
 MAX_STATES = 6
 ROW_FIELDS = ["key", "name", "ev_total", "ev_open", "size", "states",
-              "enrolled_year", "h1b_full", "h1b_partial", "staffing"]
+              "enrolled_year", "h1b_full", "h1b_partial", "staffing", "h1b_earlier"]
 
 
 def row_from_entry(key, e, full_fy, partial_fy):
@@ -44,7 +44,8 @@ def row_from_entry(key, e, full_fy, partial_fy):
             max(sizes) if sizes else "",              # size codes a..j sort in size order
             ",".join(states[:MAX_STATES]), max(years) if years else 0,
             (h.get(str(full_fy)) or [0])[0], (h.get(str(partial_fy)) or [0])[0],
-            1 if e.get("f") else 0]
+            1 if e.get("f") else 0,
+            1 if any(v[0] > 0 for fy, v in h.items() if int(fy) < full_fy) else 0]   # approvals in an earlier year (amber H-1B chip when the latest full year has none)
 
 
 def rows_from_entries(entries, full_fy, partial_fy):

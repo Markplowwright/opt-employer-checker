@@ -17,6 +17,7 @@ def entry(name, recs, h=None, f=None, b=None):
 
 
 H = {"2025": [10, 1, 5], "2026": [1, 0, 1]}     # [approved, denied, new]
+HOLD = {"2019": [3, 0, 1], "2025": [0, 2, 0]}   # approvals before the latest full year, none in it
 
 
 def test_row_open_ended_and_unclear():
@@ -40,6 +41,13 @@ def test_rows_cover_ev_only_h1b_only_and_both_and_skip_brands():
     assert rows["evonly"][7] == 0 and rows["evonly"][9] == 1
     assert rows["h1bonly"][2] == 0 and rows["h1bonly"][3] == 0   # E-Verify: not found
     assert rows["h1bonly"][9] == 1
+    assert rows["both"][10] == 0                                 # no approvals before FY2025
+
+
+def test_earlier_year_flag():
+    row = bs.row_from_entry("old co", entry("Old Co", [], h=HOLD), 2025, 2026)
+    assert row[7] == 0 and row[10] == 1
+    assert bs.row_from_entry("new co", entry("New Co", [], h=H), 2025, 2026)[10] == 0
 
 
 def test_rows_sorted_and_keys_ascii():
@@ -54,7 +62,7 @@ def _fake_rows(n, seed=1):
     keys = set()
     while len(keys) < n:
         keys.add("".join(rnd.choice(string.ascii_lowercase + "  0") for _ in range(rnd.randint(2, 9))).strip() or "x")
-    return [[k, k.title(), 1, 1, "a", "NY", 2020, 0, 0, 0] for k in sorted(keys)]
+    return [[k, k.title(), 1, 1, "a", "NY", 2020, 0, 0, 0, 0] for k in sorted(keys)]
 
 
 def test_chunks_cover_all_rows_and_never_split_a_key():
