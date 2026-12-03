@@ -285,7 +285,7 @@
       var nx = el("button", { class: "nx", "aria-label": "Dismiss" }, [svg("M6 6l12 12|M18 6L6 18", 14)]);
       turn.addEventListener("click", function () { if (notice.onTurnOn) notice.onTurnOn(); });
       nx.addEventListener("click", function () { nt.remove(); if (notice.onDismiss) notice.onDismiss(); if (toggleRefit) toggleRefit(); });
-      nt.appendChild(el("span", { class: "nl", text: "New: Handshake support" }));
+      nt.appendChild(el("span", { class: "nl", text: notice.label || "New: Handshake support" }));
       nt.appendChild(turn); nt.appendChild(nx);
       body.appendChild(nt);
     }

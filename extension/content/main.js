@@ -40,6 +40,7 @@
   function openNotice() {
     if (!noticeOn()) return null;
     return {
+      label: st.fresh ? "Handshake support" : "New: Handshake support",
       onTurnOn: function () { try { chrome.runtime.sendMessage({ type: "openWhatsNew" }); } catch (e) { /* stay quiet */ } },
       onDismiss: function () { save({ notice: "dismissed" }); }
     };
@@ -81,7 +82,7 @@
       });
     }
     if (target.kind === "detail" && rec.shown) {            // the bigger chip: pulse once after an update, then a steady dot
-      var mode = noticeOn() && !st.seen ? ((st.pulsed || pulsedThisPage) ? "dot" : "pulse") : null;
+      var mode = noticeOn() && !st.fresh && !st.seen ? ((st.pulsed || pulsedThisPage) ? "dot" : "pulse") : null;
       if (mode === "pulse") { pulsedThisPage = true; save({ pulsed: true }); }
       rec.ui.flag(mode);
     }

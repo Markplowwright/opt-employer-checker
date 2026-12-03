@@ -49,8 +49,8 @@ const HSCARD = (id, emp, title) => "<div data-hook='job-result-card | " + id + "
 const HSPAGE = "<div id=list>" + HSCARD(7001, "Other Co", "Other Role") + HSCARD(7002, "Acme Corp", "Support Tech") + "</div><div id=detail><div><div>Acme Corp</div><div>K-12 Education</div></div><a href='/jobs/7002'><h1>Support Tech</h1></a></div>";
 const arg = process.argv[2];
 let d;
-if (arg === "hs" || arg === "hsnew" || arg === "hsold") {
-  const storage = arg === "hsnew" ? { opt105: { notice: "show" } } : arg === "hsold" ? { opt105: { notice: "done" } } : undefined;
+if (arg === "hs" || arg === "hsnew" || arg === "hsold" || arg === "hsfresh") {
+  const storage = arg === "hsfresh" ? { opt105: { notice: "show", fresh: true } } : arg === "hsnew" ? { opt105: { notice: "show" } } : arg === "hsold" ? { opt105: { notice: "done" } } : undefined;
   d = load({ pathname: "/job-search/7002", search: "", hostname: "app.joinhandshake.com" }, HSPAGE, { handshake: true, storage });
   await sleep(900);
   if (arg === "hs") { console.log(JSON.stringify([...d.querySelectorAll("[data-opt-host]")].map((h) => h.shadowRoot ? [...h.shadowRoot.querySelectorAll("button.chip")].map((b) => b.textContent.trim()) : []))); process.exit(0); }

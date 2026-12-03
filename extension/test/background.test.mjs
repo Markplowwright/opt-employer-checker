@@ -39,10 +39,21 @@ test("an update from 1.0.4 with Handshake off sets the one-time notice and regis
   assert.equal(c.store.opt105.notice, "show");
   assert.equal(c.registered.length, 0);
 });
-test("a fresh install or an update from 1.0.5 or later sets no notice", async () => {
+test("an update from 1.0.5 or later sets no notice", async () => {
+  const c = await boot(false);
+  await c.listeners.installed({ reason: "update", previousVersion: "1.0.5" });
+  assert.equal(c.store.opt105, undefined);
+});
+test("a fresh install gets the notice marked fresh (plain wording, no pulse); an update gets it marked not fresh", async () => {
   const c = await boot(false);
   await c.listeners.installed({ reason: "install" });
-  await c.listeners.installed({ reason: "update", previousVersion: "1.0.5" });
+  assert.deepEqual(c.store.opt105, { notice: "show", fresh: true });
+  await c.listeners.installed({ reason: "update", previousVersion: "1.0.4" });
+  assert.deepEqual(c.store.opt105, { notice: "show", fresh: false });
+});
+test("a fresh install with Handshake already allowed sets no notice", async () => {
+  const c = await boot(true);
+  await c.listeners.installed({ reason: "install" });
   assert.equal(c.store.opt105, undefined);
 });
 test("turning Handshake on registers the page scripts, marks the notice done and starts them in open tabs", async () => {
