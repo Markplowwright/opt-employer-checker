@@ -10,6 +10,10 @@ A free Chrome extension that shows **E-Verify** and **H-1B** information next to
 
 ![Job list and detail pane with the chips](assets/screenshots/01-list-and-detail.png)
 
+The About page has the "Search all employers" button next to "Add to Chrome":
+
+![About page](assets/screenshots/15-about-page.png)
+
 ## What it shows
 
 | Chip | Meaning |
