@@ -113,7 +113,7 @@ jobs:
           PY
       - name: Build the search page data (search/<data date>/)
         working-directory: data-pipeline
-        run: python build_search.py ../build ../h1b ../_site/search
+        run: python build_search.py ../build ../h1b ../_site
       - name: Safety gate for the search data
         run: |
           python - <<'PY'
