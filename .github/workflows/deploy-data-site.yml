@@ -6,13 +6,18 @@ name: Deploy data site (GitHub Pages)
 on:
   workflow_dispatch:
   # Redeploy automatically when the site pages or the lookup code the site serves change on main.
-  # A data refresh stays manual (run it by hand after uploading a new data-latest release).
+  # Also once a week, after the Monday data refreshes, so the site picks up the newest data-latest / h1b-latest on its own.
+  schedule:
+    - cron: "43 6 * * 3"
   push:
     branches: [main]
     paths:
       - "site/**"
       - "extension/lib/normalize.js"
       - "extension/lib/shards.js"
+      - "extension/lib/normalize2.js"
+      - "extension/lib/shards2.js"
+      - "data-pipeline/build_search.py"
       - ".github/workflows/deploy-data-site.yml"
 
 permissions:
@@ -103,7 +108,28 @@ jobs:
           print("v2 keys", m["name_keys"], "shard files", n, "| old keys", old["name_keys"], "| site MB", round(size / 1e6))
           ok = (m.get("format") == 2 and m["name_keys"] >= 1200000 and n == m["shards"] == 4096 and "h1b_full_fy" in m
                 and old.get("format") != 2 and old["name_keys"] >= 900000
-                and size < 600 * 1000 * 1000)       # well under GitHub's 1 GB limit; raise on purpose, not by accident
+                and size < 600 * 1000 * 1000)       # v2 alone; the search data is checked after it with its own, higher limit
+          sys.exit(0 if ok else 1)
+          PY
+      - name: Build the search page data (search/<data date>/)
+        working-directory: data-pipeline
+        run: python build_search.py ../build ../h1b ../_site/search
+      - name: Safety gate for the search data
+        run: |
+          python - <<'PY'
+          import json, os, sys
+          v2 = json.load(open("_site/v2/meta.json"))
+          d = "_site/search/" + v2["data_date"] + "/"
+          idx = json.load(open(d + "index.json"))
+          chunks = [f for f in os.listdir(d) if f.startswith("c") and f.endswith(".json")]
+          pages = sum(1 for f in os.listdir(d + "s"))
+          want_pages = sum(v["pages"] for v in idx["states"].values())
+          size = sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk("_site") for f in fs)
+          rows = sum(c["n"] for c in idx["chunks"])
+          print("search rows", rows, "| chunks", len(chunks), "| state pages", pages, "| site MB", round(size / 1e6))
+          ok = (idx["data_date"] == v2["data_date"] and rows >= 1000000 and len(chunks) == len(idx["chunks"]) >= 350
+                and len(idx["states"]) >= 50 and pages == want_pages
+                and size < 800 * 1000 * 1000)      # GitHub Pages limit is 1 GB; the search data adds about 180 MB raw
           sys.exit(0 if ok else 1)
           PY
       - name: Golden lookups (names that must keep their result)
@@ -112,6 +138,8 @@ jobs:
       - name: Add the About page, the speed-test page and the lookup code it uses
         run: |
           cp site/index.html site/speedtest.html site/icon.svg site/favicon-32.png _site/
+          mkdir -p _site/search
+          cp site/search/index.html site/search/app.js site/search/us-map.js site/search/logo-horizontal.svg site/search/og-image.png _site/search/
           mkdir -p _site/lib
           cp extension/lib/normalize.js extension/lib/shards.js extension/lib/normalize2.js extension/lib/shards2.js _site/lib/
       - uses: actions/configure-pages@v5

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search E-Verify and H-1B employers | OPT Employer Checker</title>
+<link rel="icon" type="image/svg+xml" href="../icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<meta name="description" content="Free search of E-Verify and H-1B employers for students on OPT and STEM OPT. No sign-in, no tracking. Unofficial.">
+<meta name="theme-color" content="#22314a">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="OPT Employer Checker">
+<meta property="og:title" content="Search E-Verify and H-1B employers">
+<meta property="og:description" content="Free for students on OPT and STEM OPT. Check an employer, or browse enrolled employers by state. No sign-in, no tracking.">
+<meta property="og:url" content="https://markplowwright.github.io/opt-employer-checker/search/">
+<meta property="og:image" content="https://markplowwright.github.io/opt-employer-checker/search/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OPT Employer Checker: search E-Verify and H-1B employers">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Search E-Verify and H-1B employers">
+<meta name="twitter:description" content="Free for students on OPT and STEM OPT. No sign-in, no tracking.">
+<meta name="twitter:image" content="https://markplowwright.github.io/opt-employer-checker/search/og-image.png">
+<link rel="canonical" href="https://markplowwright.github.io/opt-employer-checker/search/">
+<style>
+/* Plan: the same plain, light look as the Search boards (blue accent, grey page, white cards). Table on wide screens, cards on phones, details drawer beside the list or as a bottom sheet. */
+:root{--bg:#f4f1ea;--navy:#22314a;--cream:#f3ead7;--gold:#c8a45c;--card:#ffffff;--line:#d3d8df;--line2:#e6e9ee;--ink:#1b1f24;--ink2:#3b4450;--ink3:#5a6472;--accent:#1f5fbf;--ok-bg:#e1f3e8;--ok-fg:#0d5c33;--warn-bg:#fcefd2;--warn-fg:#7a4300;--none-bg:#e9ecf0;--none-fg:#3b4450;--font:system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.45}
+a{color:var(--accent)}
+button,input,select{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:14px;padding:10px 24px;min-height:68px;background:var(--navy);border-bottom:3px solid var(--gold);flex-wrap:wrap}
+.top .logo{display:block;height:54px;width:auto}
+.top .sub{color:var(--gold);font-size:14px;font-weight:600}
+.top .grow{flex:1}
+.hdrbtn{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:var(--gold);color:var(--navy);font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.hdrbtn:hover{background:#d6b56d}
+@media (max-width:760px){.hdrbtn{min-height:36px;padding:0 13px;font-size:13px}}
+</style>
+<header>
+  <div class="top">
+    <img class="logo" src="logo-horizontal.svg" alt="OPT Employer Checker" width="232" height="58">
+    <span class="sub">Employer search</span>
+    <span class="grow"></span>
+    <a class="hdrbtn" href="https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod" rel="noopener">Add to Chrome (free)</a>
+  </div>
+</header>
+
+<style>
+main{padding:28px 24px 48px;display:flex;flex-direction:column;gap:18px;max-width:1240px;margin:0 auto}
+.qrow{display:flex;gap:10px;max-width:720px}
+.qrow input{flex:1;min-width:0;min-height:48px;padding:0 16px;border:1px solid #aab2be;border-radius:10px;background:#fff;font-size:16px;color:var(--ink)}
+.qrow button{min-height:48px;padding:0 22px;border:0;border-radius:10px;background:var(--navy);color:var(--cream);font-size:14px;font-weight:600;cursor:pointer}
+label.l{font-size:13px;font-weight:600}
+.field{display:flex;flex-direction:column;gap:6px}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.filters .f{display:flex;flex-direction:column;gap:4px}
+.filters label{font-size:12px;font-weight:600;color:var(--ink2)}
+.filters select{min-height:40px;padding:0 12px;border:1px solid #aab2be;border-radius:8px;background:#fff;font-size:14px;min-width:130px}
+.switch{display:inline-flex;align-items:center;gap:10px;min-height:40px;cursor:pointer;font-size:13.5px;font-weight:600;color:var(--ink);user-select:none}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .tr{width:40px;height:24px;border-radius:999px;background:#aab2be;position:relative;flex:none;transition:background .15s}
+.switch .tr::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked + .tr{background:#0d7a46}
+.switch input:checked + .tr::after{transform:translateX(16px)}
+.switch input:focus-visible + .tr{outline:2px solid var(--accent);outline-offset:2px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:12px;max-width:900px}
+.how>summary{cursor:pointer;padding:14px 18px;font-weight:600;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.how>summary::-webkit-details-marker{display:none}
+.how>summary::after{content:"Show";font-size:12.5px;font-weight:600;color:var(--accent)}
+.how[open]>summary::after{content:"Hide"}
+.how .hb{padding:0 18px 18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 22px}
+.how .hb div{display:flex;flex-direction:column;gap:5px}
+.how .hb b{font-size:13px}
+.how .hb p{margin:0;font-size:13px;color:var(--ink2)}
+.how .hb .priv{grid-column:1 / -1;border-top:1px solid var(--line2);padding-top:12px;font-size:12.5px;color:var(--ink3)}
+.csv{min-height:36px;padding:0 14px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.browse{display:flex;flex-direction:column;gap:12px;max-width:760px}
+.browse h2{margin:0;font-size:15px}
+.browse p{margin:0;font-size:13px;color:var(--ink3)}
+.usmap{width:100%;max-width:1000px;height:auto;display:block}
+.browse{max-width:1000px}
+.co line,.co circle{pointer-events:none}
+.co line{stroke:#7b8798;stroke-width:1.2}
+.co circle{fill:#10233d}
+.co rect{fill:#fff;stroke:#8a96a8;stroke-width:1.2}
+.co text{font:700 16px Inter,system-ui,sans-serif;fill:#10233d;pointer-events:none}
+.co{cursor:pointer;outline:none}
+.co:hover rect,.co:focus-visible rect{fill:#e1ecfb;stroke:var(--navy);stroke-width:2}
+.st{stroke:#fff;stroke-width:1.3;stroke-linejoin:round;cursor:pointer}
+.st:hover,.st:focus-visible{stroke:var(--navy);stroke-width:2.4;outline:none}
+.lbl{font:700 16px Inter,system-ui,sans-serif;fill:#10233d;pointer-events:none;paint-order:stroke;stroke:rgba(255,255,255,.55);stroke-width:3px}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink3);flex-wrap:wrap}
+.legend i{display:inline-block;width:110px;height:10px;border-radius:5px;background:linear-gradient(90deg,#d6e3f6,#1f5fbf)}
+.legend .lgn{flex-basis:100%}
+.pillrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px;color:var(--ink3)}
+.pill{font:inherit;font-size:12.5px;font-weight:700;padding:5px 11px;border:1px solid #b8c2d1;border-radius:999px;background:#eef2f8;color:var(--ink);cursor:pointer}
+.pill small{font-size:11px;font-weight:600;color:var(--ink2)}
+.pill:hover{border-color:var(--accent);background:#e1ecfb}
+.pickrow{display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600;flex-wrap:wrap}
+.back{align-self:flex-start;min-height:36px;padding:0 12px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:8px}
+.dact{display:flex;align-items:center;gap:4px}
+.cp{min-height:32px;padding:0 10px;border:1px solid var(--accent)!important;background:#fff!important;color:var(--accent)!important;border-radius:8px;font-size:12.5px!important;font-weight:600;cursor:pointer;width:auto!important;height:auto!important}
+.lnk{width:100%;font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;color:var(--ink2)}
+@media (max-width:760px){.lbl{font-size:26px;stroke-width:5px}.co text{font-size:26px}.co rect{width:72px}.co text{transform:translateX(7px)}}
+.totop{position:fixed;right:20px;bottom:20px;z-index:9;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border:2px solid var(--gold);border-radius:999px;background:var(--navy);color:var(--cream);font:inherit;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(16,35,61,.35)}
+.totop:hover{background:#2b3d5b}
+.totop svg{color:var(--gold)}
+@media (max-width:760px){.totop{right:14px;bottom:14px;width:52px;height:52px;padding:0;justify-content:center}.totop span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.sortl{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.sorts{min-height:36px;padding:0 10px;border:1px solid #aab2be;border-radius:8px;background:#fff;font-size:13px}
+.filters .switch{flex-basis:100%}
+.count .ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--ink3);max-width:760px}
+.hint a{cursor:pointer}
+</style>
+<main>
+  <div class="field">
+    <label class="l" for="q">Company name</label>
+    <form class="qrow" id="form"><input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Start typing an employer name"><button type="submit">Search</button></form>
+  </div>
+  <p class="hint" id="dataline">Covers over 99% of what the E-Verify dashboard lists</p>
+  <noscript><div class="msg err"><b>This page needs JavaScript</b><p>Turn JavaScript on to search. Nothing you type is sent anywhere.</p></div></noscript>
+  <div class="filters" id="filters" hidden></div>
+  <div id="status" aria-live="polite"></div>
+  <section class="browse" id="browse" hidden aria-labelledby="browseH"></section>
+  <div class="layout" id="layout">
+    <div id="results"></div>
+  </div>
+  <button type="button" class="totop" id="totop" hidden aria-label="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg><span>Back to top</span>
+  </button>
+  <details class="how" id="how" open>
+    <summary>How to read this</summary>
+    <div class="hb">
+      <div><b>“Enrolled” in E-Verify</b><p>This employer has an E-Verify enrollment with no end date. STEM OPT needs an employer that is enrolled in E-Verify, plus a Form I-983 training plan. “Ended” means every enrollment on file has an end date.</p></div>
+      <div><b>“Not found” is not a verdict</b><p>The employer may be listed under a different legal name, or may be missing from the data. Try another spelling, or check the E-Verify employer search directly. Best next step: ask the employer whether they use E-Verify and for their E-Verify company ID.</p></div>
+      <div><b>Browsing by state</b><p>Each employer lists up to six states where it is enrolled. A company in more places may show under only some of them. City-level browsing is not available, because the lists do not carry it in a usable form.</p></div>
+      <div><b>H-1B numbers</b><p>Petitions approved under the exact name, by U.S. government fiscal year. They show a company has sponsored before. They do not mean it will hire you or sponsor you.</p></div>
+      <div><b>“Possible staffing firm” tag</b><p>The name looks like a staffing or consulting company. These firms often place people at other companies, so the place you would actually work may be a client site. Before you accept, ask where you would work, who would supervise you, and which company would sign your I-983. This is a guess from the name only, so a normal employer can be flagged and a staffing firm can be missed.</p></div>
+      <div><b>Federal-contract enrollments</b><p>Some E-Verify enrollments cover only federal-contract work. The public list does not say which, so ask the employer.</p></div>
+      <div><b>Not official</b><p>This is not affiliated with DHS or USCIS and cannot promise an I-983 will be accepted. Your DSO has the final say.</p></div>
+      <p class="priv">What you type never leaves your browser. There is no tracking and no account (<a href="https://markplowwright.github.io/opt-employer-checker/#privacy">read the privacy details</a>). If something looks wrong, <a href="https://github.com/Markplowwright/opt-employer-checker/issues/new" target="_blank" rel="noopener">report a problem</a>.</p>
+    </div>
+  </details>
+  <aside class="ext" aria-labelledby="extH">
+    <img src="../icon.svg" alt="" width="52" height="52">
+    <div><h2 id="extH">Want this on LinkedIn job pages?</h2><p>The free OPT Employer Checker extension shows the same E-Verify and H-1B chips right on the job posting, so you do not have to look up each company by hand.</p></div>
+    <a class="extbtn" href="https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod" rel="noopener">Add to Chrome (free)</a>
+  </aside>
+  <nav class="fnav" aria-label="More about OPT Employer Checker">
+    <a href="https://markplowwright.github.io/opt-employer-checker/">About and privacy</a>
+    <a href="https://github.com/Markplowwright/opt-employer-checker/issues" rel="noopener">Report a problem</a>
+    <a href="https://github.com/Markplowwright/opt-employer-checker" rel="noopener">Source code</a>
+    <span class="nocookie">No cookies. No tracking.</span>
+  </nav>
+  <p class="foot">Unofficial. Not affiliated with DHS or USCIS. "Not found" is not a verdict, and this can't guarantee an I-983 will be accepted. Ask your DSO. Some E-Verify enrollments cover only federal-contract work. Sources: <a href="https://www.e-verify.gov/e-verify-employer-search">E-Verify</a> · <a href="https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub">USCIS H-1B Employer Data Hub</a>.</p>
+</main>
+
+<style>
+.count{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:baseline}
+.count b{font-weight:600;font-size:14px}.count span{color:var(--ink3);font-size:12.5px}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;max-width:760px;display:flex;flex-direction:column;gap:6px}
+.msg b{font-weight:600}.msg p{margin:0;color:var(--ink2)}
+.msg.err{border-color:#e3b5b5;background:#fdf3f3}
+.msg button{align-self:flex-start;margin-top:4px;min-height:40px;padding:0 16px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tablewrap .sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#f7f9fb;text-align:left;font-size:12px;color:var(--ink2);padding:12px 16px;font-weight:700;white-space:nowrap}
+td{padding:12px 16px;border-top:1px solid var(--line2);color:var(--ink2);vertical-align:middle}
+td.n{font-weight:600;color:var(--ink)}
+td.r,th.r{text-align:right}
+tr.sel td{background:#f1f6fd}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px 0 6px;border-radius:999px;font-size:12.5px;font-weight:600;line-height:1;white-space:nowrap}
+.chip.plain{padding:0 10px}
+.chip svg{flex:none}
+.vchip{display:inline-flex;align-self:flex-start;align-items:center;gap:6px;padding:5px 12px 5px 8px;border-radius:999px;font-size:13px;font-weight:600}
+.tag{margin-left:8px;font:inherit;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;border:1px dashed #8a93a1;background:#fff;color:var(--ink2);white-space:nowrap;cursor:pointer;min-height:24px}
+.tag:hover,.tag[aria-expanded="true"]{background:#fff6d6;border-color:#c9b25a;color:#5c4600}
+.pop{position:absolute;z-index:30;width:min(320px,calc(100vw - 24px));background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:12px 14px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.pop b{display:block;color:var(--ink);margin-bottom:4px}
+.det{min-height:40px;padding:0 14px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;font-size:13px;font-weight:600;cursor:pointer}
+.more{margin-top:12px;min-height:44px;padding:0 18px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:8px;font-size:14px;font-weight:600;cursor:pointer}
+.ext{display:flex;align-items:center;gap:16px;background:var(--navy);color:var(--cream);border:2px solid var(--gold);border-radius:14px;padding:16px 20px;max-width:900px;flex-wrap:wrap}
+.ext img{flex:none;border-radius:12px}
+.ext div{flex:1;min-width:240px}
+.ext h2{margin:0 0 4px;font-size:16px;color:var(--gold)}
+.ext p{margin:0;font-size:13.5px;line-height:1.5}
+.extbtn{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--gold);color:var(--navy);font-weight:700;font-size:14px;text-decoration:none}
+.extbtn:hover{background:#d6b56d}
+.nocookie{margin-left:auto;font-weight:500;color:var(--ink3)}
+.fnav{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;font-weight:600;padding-top:6px;border-top:1px solid var(--line)}
+.foot{font-size:12px;line-height:1.6;color:var(--ink3);max-width:900px;margin:0}
+.layout{display:flex;gap:20px;align-items:flex-start}
+#results{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+@media (max-width:760px){
+  main{padding:20px 16px 40px}.top,  .qrow{flex-direction:column}.qrow button{width:100%}
+  table,thead,tbody,tr,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  tr{padding:12px 14px;border-top:1px solid var(--line2);display:grid;grid-template-columns:1fr auto;gap:6px 10px}
+  td{border:0;padding:0}td.n{grid-column:1 / -1;font-size:15px}
+  td[data-l]::before{content:attr(data-l) " ";color:var(--ink3);font-size:12px}
+  td.r{text-align:left}
+  .det{grid-column:1 / -1;width:100%}
+}
+</style>
+
+<style>
+.drawer{width:380px;flex:none;background:var(--card);border:1px solid var(--line);border-radius:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);font-weight:600;position:sticky;top:0;background:var(--card)}
+.dh button{width:36px;height:36px;border:0;background:transparent;font-size:22px;cursor:pointer;color:var(--ink2);border-radius:8px}
+.db{padding:16px;display:flex;flex-direction:column;gap:12px}
+.db h2{margin:0;font-size:18px;line-height:1.25}
+.db .sm{font-size:12.5px;color:var(--ink3)}
+.db .big{font-weight:700;font-size:15px}
+.db ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.db li{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--ink2);border-bottom:1px solid var(--line2);padding-bottom:6px}
+.db h3{margin:4px 0 0;font-size:12px;letter-spacing:.02em;text-transform:uppercase;color:var(--ink3)}
+.dfoot{border-top:1px solid var(--line2);padding:12px 16px;font-size:12px;color:var(--ink3);display:flex;flex-direction:column;gap:6px}
+#layout.open td:nth-child(4),#layout.open th:nth-child(4),#layout.open td:nth-child(5),#layout.open th:nth-child(5){display:none}
+@media (max-width:1100px){
+  #layout.open td:nth-child(4),#layout.open th:nth-child(4),#layout.open td:nth-child(5),#layout.open th:nth-child(5){display:table-cell}
+  .layout{display:block}
+  .drawer{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;max-height:78vh;border-radius:16px 16px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.18);z-index:10}
+}
+</style>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
