@@ -2,7 +2,7 @@
 
 A free Chrome extension that shows **E-Verify** and **H-1B** information next to employers on LinkedIn job pages (and on Handshake, if you turn that on), so F-1 and STEM OPT job seekers can spot problems *before* they accept an offer.
 
-**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod)** (v1.0.5, free)
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod)** (v1.0.6, free)
 
 > **It cannot tell you an employer will sign an I-983.** This is not legal advice. Your DSO is the authority. Unofficial: not affiliated with DHS, USCIS, E-Verify or LinkedIn.
 
@@ -107,4 +107,4 @@ The code is [MIT licensed](LICENSE). The data comes from public U.S. government 
 
 ## Status
 
-Version 1.0.5, [live on the Chrome Web Store](https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod). First released 2026-11-21; 1.0.1 added a popup you can drag by its title bar; 1.0.2 adds related-name (purple) and amber chips and long enrollment lists collapse to two rows; 1.0.3 shows a quiet H-1B result as an amber chip with the exclamation icon, adds the hiring-site line, and folds old ended enrollments away; 1.0.4 reads the job description on the page (locally) and shows an orange "U.S. citizen / clearance" chip when the posting states a citizenship, green card or clearance requirement. 1.0.5 adds optional Handshake support. A public [employer search page](https://markplowwright.github.io/opt-employer-checker/search/) is live, and the data refreshes weekly. Next (1.0.6): a link from the extension to the search page.
+Version 1.0.6, [live on the Chrome Web Store](https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod). First released 2026-11-21; 1.0.1 added a popup you can drag by its title bar; 1.0.2 adds related-name (purple) and amber chips and long enrollment lists collapse to two rows; 1.0.3 shows a quiet H-1B result as an amber chip with the exclamation icon, adds the hiring-site line, and folds old ended enrollments away; 1.0.4 reads the job description on the page (locally) and shows an orange "U.S. citizen / clearance" chip when the posting states a citizenship, green card or clearance requirement. 1.0.5 adds optional Handshake support. A public [employer search page](https://markplowwright.github.io/opt-employer-checker/search/) is live, and the data refreshes weekly. 1.0.6 adds a "Search more employers" link at the bottom of every panel that opens the search page in a new tab (a plain link: nothing about the job or employer is added to the address).
