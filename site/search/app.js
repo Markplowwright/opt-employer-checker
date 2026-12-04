@@ -166,7 +166,7 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
       $("retry").onclick = function () { browseState(code); };
     }
   }
-  function backToSearch() { $("q").value = ""; st.filters = { state: "", size: "", status: "", since: "", staff: "" }; st.sort = "name"; run(); }
+  function backToSearch() { $("q").value = ""; st.filters = { state: "", size: "", status: "", since: "", staff: "" }; st.sort = "name"; run(); window.scrollTo({ top: 0, behavior: "smooth" }); $("q").focus(); }
 
   function buildFilters() {
     var states = {}, sizes = {}, years = {};
@@ -214,10 +214,10 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
   function render() {
     var n = st.rows.length, q = st.q;
     var inState = st.mode === "state", place = inState ? STATES[st.stateSel] : "";
-    var back = '<button type="button" class="back" id="back">← ' + (inState ? "All states" : "Back to search") + "</button>";
+    var back = '<button type="button" class="back" id="back">← ' + (inState ? "All states" : "Back to search and map") + "</button>";
     if (!st.all.length) {
       setStatus(inState ? back + msg("No enrolled employers are listed for " + esc(place), "Try another state, or search by employer name.")
-        : msg("No names start with “" + esc(q) + "”", "This is not a verdict. The employer may be listed under a different legal name, or may be missing from the data. Try another spelling or a shorter name, or check the E-Verify employer search directly.", "<p><b>Next step:</b> ask the employer whether they use E-Verify, and for their E-Verify company ID. Your DSO can also help.</p>" + '<p><a href="https://www.e-verify.gov/e-verify-employer-search">E-Verify employer search</a></p>'));
+        : back + msg("No names start with “" + esc(q) + "”", "This is not a verdict. The employer may be listed under a different legal name, or may be missing from the data. Try another spelling or a shorter name, or check the E-Verify employer search directly.", "<p><b>Next step:</b> ask the employer whether they use E-Verify, and for their E-Verify company ID. Your DSO can also help.</p>" + '<p><a href="https://www.e-verify.gov/e-verify-employer-search">E-Verify employer search</a></p>'));
       $("results").innerHTML = ""; $("filters").hidden = true; if ($("back")) $("back").onclick = backToSearch; return;
     }
     var tooMany = !inState && (st.tooMany || (st.all.length > TOO_MANY && !hasFilter()));
@@ -227,7 +227,7 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
       : inState ? (hasFilter() ? "Employers in " + esc(place) + " that match your filters" : ((idx.states[st.stateSel] || {}).enrolled || n).toLocaleString("en-US") + " enrolled employers in " + esc(place)) + " <span>· showing " + show.length + ". Listed by H-1B approvals, most first. Each employer lists up to six states.</span>"
       : n.toLocaleString("en-US") + (n === 1 ? " name starts" : " names start") + ' with “' + esc(q) + '” <span>· showing ' + show.length + ". Names are matched exactly; similar names are never merged.</span>";
     var sortHtml = '<label class="sortl" for="fSort">Sort by</label><select id="fSort" class="sorts"' + (tooMany ? ' disabled title="Add letters first. Sorting works on the full list of matches."' : "") + ">" + [["name", "Name, A to Z"], ["h1b", "Most H-1B approvals"], ["enr", "Most E-Verify enrollments"], ["size", "Largest company first"], ["status", "Enrolled first"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === st.sort ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
-    setStatus((inState ? back : "") + '<div class="count"><b>' + head + '</b><div class="ctl">' + (inState ? "" : sortHtml) + (tooMany || inState ? "" : '<button type="button" class="csv" id="csv">Download CSV</button>') + "</div></div>");
+    setStatus(back + '<div class="count"><b>' + head + '</b><div class="ctl">' + (inState ? "" : sortHtml) + (tooMany || inState ? "" : '<button type="button" class="csv" id="csv">Download CSV</button>') + "</div></div>");
     if ($("csv")) $("csv").onclick = downloadCsv;
     if ($("back")) $("back").onclick = backToSearch;
     if ($("fSort")) $("fSort").onchange = function () { st.sort = this.value; st.shown = 50; applyFilters(); };
