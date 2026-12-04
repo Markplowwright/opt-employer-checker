@@ -4,7 +4,7 @@
   var SVG = "http://www.w3.org/2000/svg";
   var TONES = { ok: ["#e1f3e8", "#0d5c33"], ended: ["#fcefd2", "#7a4300"], none: ["#e9ecf0", "#3b4450"], error: ["#fbe3df", "#8a1f11"], busy: ["#eef1f5", "#5a6472"], warn: ["#fff1b8", "#5c4500"], related: ["#ece7fb", "#4b2a99"], muted: ["#e9ecf0", "#3b4450"], post: ["#ffe0cc", "#7a2a00"] };
   var ICON = { ok: "M8 12.5l2.8 2.8L16 9.5", ended: "M12 7.5V12l3 2", none: "M8.5 12h7", error: "M12 7.5v5M12 15.8v.4", busy: "M8.5 12h7", warn: "M12 7.5v5M12 15.8v.4", post: "M12 7.5v5M12 15.8v.4", related: "M12 8.6a3.4 3.4 0 1 0 0 6.8a3.4 3.4 0 1 0 0-6.8z" };
-  var SEARCH_URL = null; // set to the search page address when that page exists; the button stays hidden until then
+  var SEARCH_URL = "https://markplowwright.github.io/opt-employer-checker/search/"; // the public employer search page (same site as the data); a plain link, nothing about the page or the employer is added to it
 
   var CSS = [
     ":host{all:initial}",
@@ -340,7 +340,7 @@
         if (toggleRefit) toggleRefit();
       });
       body.appendChild(toggle); body.appendChild(slot);
-      if (SEARCH_URL) body.appendChild(el("a", { class: "btn", href: SEARCH_URL, target: "_blank", rel: "noopener" }, ["Open full search", svg("M5 12h14|M13 6l6 6-6 6", 16)]));
+      if (SEARCH_URL) body.appendChild(el("a", { class: "btn", href: SEARCH_URL, target: "_blank", rel: "noopener" }, ["Search more employers", svg("M5 12h14|M13 6l6 6-6 6", 16)]));
     }
     pop.appendChild(body);
 

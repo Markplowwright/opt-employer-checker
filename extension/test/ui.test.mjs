@@ -192,3 +192,31 @@ test("every panel footer has a 'Handshake settings' link that asks the worker to
   assert.match(src, /"Handshake settings"/);
   assert.match(src, /sendMessage\(\{ type: "openWhatsNew" \}\)/);
 });
+
+// ---- 1.0.6: "Search more employers" link in every panel (real DOM via linkedom) ----
+test("1.0.6 every panel except an error has a 'Search more employers' link to the public search page, opening in a new tab", async () => {
+  const { parseHTML } = await import("linkedom");
+  const { document, window } = parseHTML("<html><body><button id=a>x</button></body></html>");
+  Object.assign(globalThis, { document, window });
+  window.innerWidth = 1200; window.innerHeight = 800;
+  const { createRequire } = await import("node:module");
+  const OptUI = createRequire(import.meta.url)("../content/ui.js");
+  const anchor = document.getElementById("a"); anchor.getBoundingClientRect = () => ({ left: 10, right: 50, top: 10, bottom: 30 });
+  const base = { name: "X", key: "x", tone: "ok", chip: "Enrolled", eChip: "E-Verify: enrolled", eAria: "x", headline: "h", note: "n", records: [], staffing: "", dataDate: "2026-11-13", h1b: { available: false } };
+  const links = (v) => {
+    OptUI.openPopup(v, anchor, "");
+    const host = [...document.body.children].find((c) => c.shadowRoot);
+    const out = [...host.shadowRoot.querySelectorAll("a.btn")];
+    OptUI.closePopup();
+    return out;
+  };
+  for (const tone of ["ok", "warn", "ended", "none", "related"]) {
+    const a = links({ ...base, tone });
+    assert.equal(a.length, 1, tone);
+    assert.equal(a[0].getAttribute("href"), "https://markplowwright.github.io/opt-employer-checker/search/");
+    assert.equal(a[0].getAttribute("target"), "_blank");
+    assert.match(a[0].getAttribute("rel"), /noopener/);
+    assert.match(a[0].textContent, /Search more employers/);
+  }
+  assert.equal(links({ ...base, tone: "error" }).length, 0);   // "couldn't check" keeps its short panel
+});
