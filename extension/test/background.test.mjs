@@ -89,7 +89,7 @@ test("the page script's 'Turn on' message opens the What's new page", async () =
 });
 
 test("manifest: Handshake is optional only, so an update cannot disable the extension for existing users", () => {
-  assert.equal(manifest.version, "1.0.5");
+  assert.equal(manifest.version, "1.0.6");
   assert.deepEqual(manifest.optional_host_permissions, ["https://*.joinhandshake.com/*"]);
   assert.deepEqual(manifest.host_permissions, ["https://markplowwright.github.io/*"]);
   assert.deepEqual([...manifest.permissions].sort(), ["scripting", "storage"]);   // neither shows an install warning
