@@ -122,3 +122,18 @@ def test_write_states_pages_and_counts(tmp_path):
     assert [len(p) for p in pages] == [500, 500, 205]
     flat = [r for p in pages for r in p]
     assert [r[7] for r in flat] == sorted((r[7] for r in flat), reverse=True)    # most approvals first across pages
+
+
+def test_brand_names_become_rows_of_their_legal_employer():
+    entries = {"rising tides solutions": entry("Rising Tides Solutions LLC", [{"e": "2013-12-04", "z": "d", "s": "VA"}], h=H, f=["consulting"]),
+               "rts labs": entry("RTS Labs", [{"e": "2013-12-04", "z": "d", "s": "VA", "n": "Rising Tides Solutions LLC"}], b=True),
+               "orphan brand": entry("Orphan Brand", [{"e": "2020-01-01", "n": "Nobody Inc"}], b=True)}
+    rows = {r[0]: r for r in bs.rows_from_entries(entries, 2025, 2026)}
+    assert set(rows) == {"rising tides solutions", "rts labs"}          # a brand with no legal employer is skipped
+    legal, brand = rows["rising tides solutions"], rows["rts labs"]
+    assert legal[11] == "RTS Labs" and legal[12] == ""                  # the legal row shows its brand
+    assert brand[1] == "Rising Tides Solutions LLC" and brand[11] == "RTS Labs"
+    assert brand[12] == "rising tides solutions"                        # details come from the legal employer
+    assert brand[7:11] == legal[7:11] and brand[9] == 1                 # same H-1B numbers and staffing flag
+    states = bs.state_rows(list(rows.values()))
+    assert [r[0] for r in states["VA"]] == ["rising tides solutions"]  # listed once in a state, not twice

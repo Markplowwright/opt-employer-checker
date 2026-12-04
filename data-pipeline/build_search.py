@@ -28,11 +28,13 @@ import json
 import os
 import sys
 
+from normalize_v2 import canon_key
+
 ROWS_PER_CHUNK = 3000
 STATE_PAGE_ROWS = 500
 MAX_STATES = 6
 ROW_FIELDS = ["key", "name", "ev_total", "ev_open", "size", "states",
-              "enrolled_year", "h1b_full", "h1b_partial", "staffing", "h1b_earlier"]
+              "enrolled_year", "h1b_full", "h1b_partial", "staffing", "h1b_earlier", "dba", "legal_key"]
 
 
 def row_from_entry(key, e, full_fy, partial_fy):
@@ -52,9 +54,32 @@ def row_from_entry(key, e, full_fy, partial_fy):
 
 
 def rows_from_entries(entries, full_fy, partial_fy):
-    """Sorted rows for every employer entry. Brand (DBA) entries are skipped: exact legal names only."""
-    return [row_from_entry(k, entries[k], full_fy, partial_fy)
-            for k in sorted(entries) if not entries[k].get("b")]
+    """Sorted rows. A legal employer's row lists up to two of its "doing business as" names (field dba).
+    Each brand (DBA) entry also becomes a row: it is the legal employer's row under the brand's key, so a search for
+    the brand finds the employer. Its legal_key says which employer the details come from. A brand whose legal
+    employer is missing is skipped."""
+    legal = {k: row_from_entry(k, e, full_fy, partial_fy) for k, e in entries.items() if not e.get("b")}
+    brands = {}                                       # legal key -> [brand text]
+    brand_rows = []
+    for k, e in entries.items():
+        if not e.get("b"):
+            continue
+        names = {r.get("n") for r in (e.get("r") or []) if r.get("n")}
+        lkeys = {canon_key(n) for n in names}
+        if len(lkeys) != 1 or next(iter(lkeys)) not in legal:
+            continue
+        lk = next(iter(lkeys))
+        base = legal[lk]
+        brands.setdefault(lk, []).append(e["n"])
+        brand_rows.append(base[:11] + [e["n"], lk])
+        brand_rows[-1][0] = k
+        brand_rows[-1][1] = base[1]
+    rows = []
+    for k, r in legal.items():
+        rows.append(r + [", ".join(sorted(brands.get(k, []))[:2]), ""])
+    rows.extend(brand_rows)
+    rows.sort(key=lambda r: r[0])
+    return rows
 
 
 def chunk_rows(rows, per_chunk=ROWS_PER_CHUNK):
@@ -83,7 +108,7 @@ def state_rows(rows):
     An employer lists up to MAX_STATES states, so it can appear under several."""
     by_state = {}
     for r in rows:
-        if r[3] > 0:
+        if r[3] > 0 and not (len(r) > 12 and r[12]):      # a brand row repeats its legal employer: listed once, under the legal name
             for st in r[5].split(","):
                 if st:
                     by_state.setdefault(st, []).append(r)
@@ -135,7 +160,7 @@ def write_search(rows, out_dir, build_meta, h1b_meta, full_fy, partial_fy, per_c
 
 def main(build_dir, h1b_dir, out_dir, per_chunk=ROWS_PER_CHUNK):
     import collections
-    from build_shards_v2 import h1b_v2, regroup      # same keys as the extension's shards
+    from build_shards_v2 import add_brands, h1b_v2, regroup      # same keys as the extension's shards
     with open(os.path.join(build_dir, "meta.json"), encoding="utf-8") as f:
         build_meta = json.load(f)
     with open(os.path.join(h1b_dir, "h1b_meta.json"), encoding="utf-8") as f:
@@ -143,6 +168,7 @@ def main(build_dir, h1b_dir, out_dir, per_chunk=ROWS_PER_CHUNK):
     stats = collections.Counter()
     entries, _dba = regroup(os.path.join(build_dir, "index.ndjson.gz"), stats)
     n_ev = len(entries)
+    add_brands(entries, _dba, stats)       # the guarded "doing business as" keys, exactly as the lookup shards have them
     with open(os.path.join(h1b_dir, "h1b.json"), encoding="utf-8") as f:
         merged = h1b_v2(json.load(f))
     for key, h in merged.items():

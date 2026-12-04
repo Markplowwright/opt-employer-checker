@@ -6,8 +6,8 @@ import { MAP } from "./us-map.js";
 var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
-  var FIELDS = { key: 0, name: 1, evTotal: 2, evOpen: 3, size: 4, states: 5, year: 6, h1b: 7, h1bPart: 8, staff: 9 };
-  var idx = null, base = "", metaV2 = null, cache = {}, shardMem = {}, token = 0, timer = null, howAuto = true;
+  var FIELDS = { key: 0, name: 1, evTotal: 2, evOpen: 3, size: 4, states: 5, year: 6, h1b: 7, h1bPart: 8, staff: 9, dba: 11, legal: 12 };
+  var idx = null, base = "", metaV2 = null, cache = {}, shardMem = {}, token = 0, timer = null;
   var st = { q: "", mode: "search", stateSel: "", sort: "name", rows: [], all: [], shown: 50, tooMany: false, manyMin: 0, pages: 0, pagesLoaded: 0, selected: null, filters: { state: "", size: "", status: "", since: "", staff: "" } };
   var TOO_MANY = 400;
   var STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico",GU:"Guam",VI:"U.S. Virgin Islands",AS:"American Samoa",MP:"Northern Mariana Islands",FM:"Micronesia"};
@@ -63,9 +63,8 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
     var q = norm($("q").value), my = ++token;
     st.q = q; st.mode = "search"; st.selected = null; closeDrawer();
     $("browse").hidden = !!q; if (!q) renderBrowse();
-    if (!q) { $("how").open = true; howAuto = true; } else if (howAuto) { $("how").open = false; howAuto = false; }
     $("filters").hidden = true; $("results").innerHTML = ""; st.tooMany = false;
-    if (!q) { setStatus(msg("Search the E-Verify and H-1B lists", 'Type at least 3 letters of an employer name. Results are names that start with what you type. Names are matched exactly; similar names are never merged.', exampleLinks())); return; }
+    if (!q) { setStatus(msg("Search the E-Verify and H-1B lists", 'Type at least 3 letters of an employer name. Results are legal names and “doing business as” names that start with what you type. Names are matched exactly; similar names are never merged.', exampleLinks())); return; }
     if (q.length < 3) { setStatus(msg("Keep typing", "Three or more letters narrow the list enough to show. Two letters would match thousands of names.")); return; }
     setStatus('<div class="msg"><p>Loading names that start with “' + esc(q) + '”…</p></div>');
     try {
@@ -167,7 +166,7 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
       $("retry").onclick = function () { browseState(code); };
     }
   }
-  function backToSearch() { $("q").value = ""; st.filters = { state: "", size: "", status: "", since: "", staff: "" }; st.sort = "name"; run(); }
+  function backToSearch() { $("q").value = ""; st.filters = { state: "", size: "", status: "", since: "", staff: "" }; st.sort = "name"; run(); window.scrollTo({ top: 0, behavior: "smooth" }); $("q").focus(); }
 
   function buildFilters() {
     var states = {}, sizes = {}, years = {};
@@ -215,10 +214,10 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
   function render() {
     var n = st.rows.length, q = st.q;
     var inState = st.mode === "state", place = inState ? STATES[st.stateSel] : "";
-    var back = '<button type="button" class="back" id="back">← ' + (inState ? "All states" : "Back to search") + "</button>";
+    var back = '<button type="button" class="back" id="back">← ' + (inState ? "All states" : "Back to search and map") + "</button>";
     if (!st.all.length) {
       setStatus(inState ? back + msg("No enrolled employers are listed for " + esc(place), "Try another state, or search by employer name.")
-        : msg("No names start with “" + esc(q) + "”", "This is not a verdict. The employer may be listed under a different legal name, or may be missing from the data. Try another spelling or a shorter name, or check the E-Verify employer search directly.", "<p><b>Next step:</b> ask the employer whether they use E-Verify, and for their E-Verify company ID. Your DSO can also help.</p>" + '<p><a href="https://www.e-verify.gov/e-verify-employer-search">E-Verify employer search</a></p>'));
+        : back + msg("No names start with “" + esc(q) + "”", "This is not a verdict. The employer may be listed under a different legal name, or may be missing from the data. Try another spelling or a shorter name, or check the E-Verify employer search directly.", "<p><b>Next step:</b> ask the employer whether they use E-Verify, and for their E-Verify company ID. Your DSO can also help.</p>" + '<p><a href="https://www.e-verify.gov/e-verify-employer-search">E-Verify employer search</a></p>'));
       $("results").innerHTML = ""; $("filters").hidden = true; if ($("back")) $("back").onclick = backToSearch; return;
     }
     var tooMany = !inState && (st.tooMany || (st.all.length > TOO_MANY && !hasFilter()));
@@ -228,7 +227,7 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
       : inState ? (hasFilter() ? "Employers in " + esc(place) + " that match your filters" : ((idx.states[st.stateSel] || {}).enrolled || n).toLocaleString("en-US") + " enrolled employers in " + esc(place)) + " <span>· showing " + show.length + ". Listed by H-1B approvals, most first. Each employer lists up to six states.</span>"
       : n.toLocaleString("en-US") + (n === 1 ? " name starts" : " names start") + ' with “' + esc(q) + '” <span>· showing ' + show.length + ". Names are matched exactly; similar names are never merged.</span>";
     var sortHtml = '<label class="sortl" for="fSort">Sort by</label><select id="fSort" class="sorts"' + (tooMany ? ' disabled title="Add letters first. Sorting works on the full list of matches."' : "") + ">" + [["name", "Name, A to Z"], ["h1b", "Most H-1B approvals"], ["enr", "Most E-Verify enrollments"], ["size", "Largest company first"], ["status", "Enrolled first"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === st.sort ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
-    setStatus((inState ? back : "") + '<div class="count"><b>' + head + '</b><div class="ctl">' + (inState ? "" : sortHtml) + (tooMany || inState ? "" : '<button type="button" class="csv" id="csv">Download CSV</button>') + "</div></div>");
+    setStatus(back + '<div class="count"><b>' + head + '</b><div class="ctl">' + (inState ? "" : sortHtml) + (tooMany || inState ? "" : '<button type="button" class="csv" id="csv">Download CSV</button>') + "</div></div>");
     if ($("csv")) $("csv").onclick = downloadCsv;
     if ($("back")) $("back").onclick = backToSearch;
     if ($("fSort")) $("fSort").onchange = function () { st.sort = this.value; st.shown = 50; applyFilters(); };
@@ -243,11 +242,11 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
     var rowsHtml = show.map(function (r) {
       var s = statusOf(r);
       return '<tr data-k="' + esc(r[0]) + '"' + (st.selected === r[0] ? ' class="sel"' : "") + '><td class="n">' + esc(r[1]) + (r[9] ? '<button type="button" class="tag" aria-haspopup="true" aria-expanded="false">Possible staffing firm <span aria-hidden="true">ⓘ</span></button>' : "") +
-        '</td><td>' + evChip(s) + '</td><td data-l="H-1B">' + h1bChip(r) + '</td><td data-l="Enrollments">' + (r[2] ? r[2] + " · " + r[3] + " open" : "—") +
+        '</td><td data-l="Doing business as">' + (r[11] ? esc(r[11]) : "—") + '</td><td>' + evChip(s) + '</td><td data-l="H-1B">' + h1bChip(r) + '</td><td data-l="Enrollments">' + (r[2] ? r[2] + " · " + r[3] + " open" : "—") +
         '</td><td data-l="Size">' + sizeText(r[4]) + '</td><td data-l="States">' + (r[5] ? esc(r[5].replace(/,/g, ", ")) : "—") +
         '</td><td><button type="button" class="det" data-k="' + esc(r[0]) + '">Details</button></td></tr>';
     }).join("");
-    $("results").innerHTML = '<div class="tablewrap"><div class="sc"><table><caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Employers matching ' + esc(q) + '</caption><thead><tr><th scope="col">Employer</th><th scope="col">E-Verify</th><th scope="col">H-1B, FY' + fy + '</th><th scope="col">Enrollments</th><th scope="col">Size</th><th scope="col">States</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Details</span></th></tr></thead><tbody>' + rowsHtml + "</tbody></table></div></div>" +
+    $("results").innerHTML = '<div class="tablewrap"><div class="sc"><table><caption style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Employers matching ' + esc(q) + '</caption><thead><tr><th scope="col">Employer</th><th scope="col">Doing business as</th><th scope="col">E-Verify</th><th scope="col">H-1B, FY' + fy + '</th><th scope="col">Enrollments</th><th scope="col">Size</th><th scope="col">States</th><th scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Details</span></th></tr></thead><tbody>' + rowsHtml + "</tbody></table></div></div>" +
       (!tooMany && (n > cap || (inState && st.pagesLoaded < st.pages)) ? '<button type="button" class="more" id="more">' + (n > cap ? "Show " + Math.min(50, n - cap) + " more" : "Show more employers") + "</button>" : "");
     if ($("more")) $("more").onclick = function () { st.shown += 50; refresh(); };
   }
@@ -269,8 +268,8 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
   function downloadCsv() {
     var fy = idx.h1b_full_fy;
     var cell = function (v) { v = String(v == null ? "" : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    var lines = [["Employer", "E-Verify status", "Enrollments on file", "Open enrollments", "Company size", "States", "Enrolled since", "H-1B approved FY" + fy, "Possible staffing firm", "Data as of"].map(cell).join(",")];
-    st.rows.forEach(function (r) { lines.push([r[1], { ok: "Enrolled", ended: "Ended", none: "Not found" }[statusOf(r)], r[2], r[3], sizeText(r[4]), r[5].replace(/,/g, " "), r[6] || "", r[7] || 0, r[9] ? "Yes" : "", idx.data_date].map(cell).join(",")); });
+    var lines = [["Employer", "Doing business as", "E-Verify status", "Enrollments on file", "Open enrollments", "Company size", "States", "Enrolled since", "H-1B approved FY" + fy, "Possible staffing firm", "Data as of"].map(cell).join(",")];
+    st.rows.forEach(function (r) { lines.push([r[1], r[11] || "", { ok: "Enrolled", ended: "Ended", none: "Not found" }[statusOf(r)], r[2], r[3], sizeText(r[4]), r[5].replace(/,/g, " "), r[6] || "", r[7] || 0, r[9] ? "Yes" : "", idx.data_date].map(cell).join(",")); });
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv" }));
     a.download = (st.mode === "state" ? "employers-" + st.stateSel : "employers-" + st.q.replace(/ /g, "-")) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
   }
@@ -279,8 +278,9 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
   function closeDrawer() { var d = $("drawer"); if (d) d.remove(); $("layout").classList.remove("open"); }
   async function openDetails(key) {
     var r = st.all.filter(function (x) { return x[0] === key; })[0]; if (!r) return;
-    st.selected = key;
-    document.querySelectorAll("#results tr").forEach(function (tr) { tr.classList.toggle("sel", tr.getAttribute("data-k") === key); });
+    var rowKey = key; key = r[12] || r[0];        // a "doing business as" row opens its legal employer
+    st.selected = rowKey;
+    document.querySelectorAll("#results tr").forEach(function (tr) { tr.classList.toggle("sel", tr.getAttribute("data-k") === rowKey); });
     closeDrawer();
     var d = document.createElement("aside"); d.className = "drawer"; d.id = "drawer"; d.setAttribute("aria-label", "Employer details");
     d.innerHTML = '<div class="dh"><span>Employer details</span><span class="dact"><button type="button" class="cp" id="cp" title="Copies a link to this employer. Nothing is sent anywhere.">Copy link</button><button type="button" id="dx" aria-label="Close details">×</button></span></div><div class="db"><p class="sm">Loading…</p></div>';
@@ -302,7 +302,7 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
     var line = s === "none" ? "No E-Verify enrollment found under this name." : s === "ok" ? (openNoEnd ? "Enrolled, no end date listed." : "Enrolled.") : "Enrollment ended.";
     var years = Object.keys(h).sort(), total = years.reduce(function (a, y) { return a + h[y]; }, 0);
     d.querySelector(".db").innerHTML =
-      "<h2>" + esc(r[1]) + '</h2><div class="sm">Exact name match: ' + esc(r[0]) + '</div><div class="vchipwrap"><span class="vchip" style="background:' + TONES[s][0] + ";color:" + TONES[s][1] + '">' + icon(s, 16) + STATUS_TEXT[s] + '</span></div><div class="big">' + line + "</div>" +
+      "<h2>" + esc(r[1]) + '</h2><div class="sm">' + (r[11] ? "Doing business as: " + esc(r[11]) + " · " : "") + "Exact name match: " + esc(key) + '</div><div class="vchipwrap"><span class="vchip" style="background:' + TONES[s][0] + ";color:" + TONES[s][1] + '">' + icon(s, 16) + STATUS_TEXT[s] + '</span></div><div class="big">' + line + "</div>" +
       '<div class="sm">' + (r[2] ? r[2] + (r[2] === 1 ? " enrollment" : " enrollments") + " on file · " : "") + "H-1B FY" + fy + ": " + (r[7] || 0) + "</div>" +
       (recs.length ? "<h3>E-Verify enrollments</h3><ul>" + recs.map(function (x) { return "<li><span>" + esc(x[0] || "?") + (x[1] ? " to " + esc(x[1]) : x[2] ? "" : "") + (x[1] ? "" : " · open") + "</span><span>" + esc((x[4] || "").replace(/,/g, ", ")) + (x[3] ? " · " + sizeText(x[3]) : "") + "</span></li>"; }).join("") + "</ul>" +
         (rawRecs.length > recs.length ? '<div class="sm">Showing the first ' + recs.length + " of " + rawRecs.length + ".</div>" : "") : "") +
