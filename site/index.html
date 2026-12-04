@@ -58,7 +58,7 @@ code{background:#f1f3f6;padding:.05rem .3rem;border-radius:4px;font-size:.9em}
   <div class="install">
     <a class="btn" href="https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod" rel="noopener">Add to Chrome (free)</a>
     <a class="btn alt" href="search/">Search all employers</a>
-    <p class="sm">Now available on the Chrome Web Store. Version 1.0.5. Works on LinkedIn job pages in Chrome, and on Handshake if you turn it on. No account, no ads, no tracking. Or look up any employer by name, no extension needed.</p>
+    <p class="sm">Now available on the Chrome Web Store. Version 1.0.6. Works on LinkedIn job pages in Chrome, and on Handshake if you turn it on. No account, no ads, no tracking. Or look up any employer by name, no extension needed.</p>
   </div>
 
   <div class="note"><strong>Please read:</strong> this tool cannot guarantee that an employer will sign an I-983, and it is not legal advice. Your DSO is the authority. Ask your DSO.</div>
@@ -118,6 +118,7 @@ code{background:#f1f3f6;padding:.05rem .3rem;border-radius:4px;font-size:.9em}
     <li>Handshake is off until you turn it on. When you click “Turn on Handshake” (on the extension’s What’s new page, or the “Handshake settings” link at the bottom of a panel), Chrome asks you to allow the extension on joinhandshake.com, which includes school-specific Handshake addresses. On Handshake it reads the employer name on job pages you open, the same way it does on LinkedIn, and nothing else; it does not click, apply or message. You can turn it off at any time from the same button, or in chrome://extensions under the extension’s Details and Site access.</li>
     <li>Company names never leave your browser. The name is normalized and hashed on your computer, and only the first 3 characters of a hash are used to request a data file. A name can need up to four such requests (for example without "US", or the part inside brackets). Each file is shared by hundreds of employers, so the data site cannot tell which employer you looked at.</li>
     <li>The data files are static files hosted on GitHub Pages. Like any website, GitHub can see your IP address and which data file was requested. We do not run a server, an account system, analytics, advertising or tracking, and we do not collect, sell or share personal data.</li>
+    <li>The “Search more employers” link in the extension’s panel is an ordinary link. Clicking it opens the search page in a new tab, and nothing about the job, the employer or you is added to the address.</li>
     <li>The search page works the same way: what you type is matched in your browser against data files, and no search is sent to us or counted. The link you can copy for an employer keeps its name only after the # in the address, which browsers never send to a server.</li>
     <li>Downloaded data files are kept in your browser's own cache so lookups are fast. They contain public employer data only. Nothing about you or your searches is stored.</li>
     <li>The extension asks for no browser permissions beyond reading LinkedIn pages and fetching these data files. Handshake access is an optional permission that you grant yourself and can revoke.</li>
@@ -137,12 +138,11 @@ code{background:#f1f3f6;padding:.05rem .3rem;border-radius:4px;font-size:.9em}
   <p>Since version 1.0.5 the E-Verify and H-1B chips can also appear on Handshake job pages, the same way they do on LinkedIn. It is off until you turn it on. The orange citizen / clearance chip is LinkedIn only for now.</p>
 
   <h2>Employer search page</h2>
-  <p>You can look up any employer by name, or browse enrolled employers by state, without LinkedIn or the extension: <a href="search/">open the employer search</a>. It uses the same data and the same exact-name matching as the extension.</p>
+  <p>You can look up any employer by name, or browse enrolled employers by state, without LinkedIn or the extension: <a href="search/">open the employer search</a>. It uses the same data and the same exact-name matching as the extension. Since version 1.0.6 every panel in the extension also has a “Search more employers” link that opens this page in a new tab.</p>
 
   <h2>What's next</h2>
   <p>This is a side project, so these are plans, not promises, and there are no dates.</p>
   <ul>
-    <li>A link from the extension to the employer search page.</li>
     <li>More job sites beyond LinkedIn and Handshake.</li>
     <li>Regular data refreshes, with the data date always shown.</li>
   </ul>
