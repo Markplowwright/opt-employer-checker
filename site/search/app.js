@@ -7,7 +7,7 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
   var FIELDS = { key: 0, name: 1, evTotal: 2, evOpen: 3, size: 4, states: 5, year: 6, h1b: 7, h1bPart: 8, staff: 9, dba: 11, legal: 12 };
-  var idx = null, base = "", metaV2 = null, cache = {}, shardMem = {}, token = 0, timer = null, howAuto = true;
+  var idx = null, base = "", metaV2 = null, cache = {}, shardMem = {}, token = 0, timer = null;
   var st = { q: "", mode: "search", stateSel: "", sort: "name", rows: [], all: [], shown: 50, tooMany: false, manyMin: 0, pages: 0, pagesLoaded: 0, selected: null, filters: { state: "", size: "", status: "", since: "", staff: "" } };
   var TOO_MANY = 400;
   var STATES = {AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",PR:"Puerto Rico",GU:"Guam",VI:"U.S. Virgin Islands",AS:"American Samoa",MP:"Northern Mariana Islands",FM:"Micronesia"};
@@ -63,7 +63,6 @@ var ROOT = new URL("../", import.meta.url).href, MAX_CHUNKS = 4;
     var q = norm($("q").value), my = ++token;
     st.q = q; st.mode = "search"; st.selected = null; closeDrawer();
     $("browse").hidden = !!q; if (!q) renderBrowse();
-    if (!q) { $("how").open = true; howAuto = true; } else if (howAuto) { $("how").open = false; howAuto = false; }
     $("filters").hidden = true; $("results").innerHTML = ""; st.tooMany = false;
     if (!q) { setStatus(msg("Search the E-Verify and H-1B lists", 'Type at least 3 letters of an employer name. Results are legal names and “doing business as” names that start with what you type. Names are matched exactly; similar names are never merged.', exampleLinks())); return; }
     if (q.length < 3) { setStatus(msg("Keep typing", "Three or more letters narrow the list enough to show. Two letters would match thousands of names.")); return; }
