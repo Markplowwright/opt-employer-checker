@@ -28,9 +28,27 @@ Click a chip for the details: enrollment dates, a few years of H-1B history, the
 
 Since 1.0.5 the E-Verify and H-1B chips can also appear on Handshake job pages. It is **off until you turn it on**: click "Turn on Handshake" on the extension's What's new page (or the "Handshake settings" link at the bottom of any panel) and Chrome asks you to allow the extension on joinhandshake.com, which covers school-specific Handshake addresses. You can turn it off again at any time. The orange citizen / clearance chip is LinkedIn only.
 
-![Chips on Handshake job pages](assets/screenshots/07-handshake-list.png)
+The first time you open a chip panel, a "New: Handshake support" line offers the switch:
+
+![The Handshake notice in the panel](assets/screenshots/13-whats-new-panel.png)
+
+The extension's What's new page explains it and lets you turn it on, then shows that it is on:
 
 ![The opt-in card for Handshake](assets/screenshots/08-handshake-optin.png)
+
+![Handshake is on](assets/screenshots/14-handshake-on.png)
+
+![Chips on Handshake job pages](assets/screenshots/07-handshake-list.png)
+
+### Employer search page
+
+No extension needed: [search any employer by name](https://markplowwright.github.io/opt-employer-checker/search/), including doing-business-as names, or browse enrolled employers by state on the map.
+
+![Employer search page](assets/screenshots/10-search-page.png)
+
+![Search results with the doing-business-as column](assets/screenshots/11-search-results.png)
+
+![Browse enrolled employers by state](assets/screenshots/12-search-map.png)
 
 ## Rules the extension follows
 
