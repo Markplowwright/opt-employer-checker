@@ -95,3 +95,30 @@ def test_write_search_files_and_determinism(tmp_path):
     d1, d2 = tmp_path / "a/search/2026-11-13", tmp_path / "b/search/2026-11-13"
     assert (d1 / "c001.json").read_bytes() == (d2 / "c001.json").read_bytes()
     assert json.loads((d1 / "c000.json").read_text())[0][0] == rows[0][0]
+
+
+def test_state_files_only_enrolled_sorted_by_h1b_then_key(tmp_path):
+    entries = {
+        "alpha": entry("Alpha", [{"e": "2020-01-01", "s": "NJ,NY"}], h={"2025": [5, 0, 0]}),
+        "bravo": entry("Bravo", [{"e": "2020-01-01", "s": "NJ"}], h={"2025": [50, 0, 0]}),
+        "charlie": entry("Charlie", [{"e": "2020-01-01", "s": "NJ"}]),            # no H-1B: after the others, by key
+        "delta": entry("Delta", [{"e": "2020-01-01", "t": "2021-01-01", "s": "NJ"}], h={"2025": [99, 0, 0]}),  # ended: not listed
+        "echo": entry("Echo", [], h={"2025": [7, 0, 0]}),                          # H-1B only: no state, not listed
+        "pr co": entry("PR Co", [{"e": "2022-01-01", "s": "PR"}]),
+    }
+    rows = bs.rows_from_entries(entries, 2025, 2026)
+    by = bs.state_rows(rows)
+    assert [r[0] for r in by["NJ"]] == ["bravo", "alpha", "charlie"]
+    assert [r[0] for r in by["NY"]] == ["alpha"]
+    assert [r[0] for r in by["PR"]] == ["pr co"]                                # territories work the same way
+    assert "delta" not in {r[0] for lst in by.values() for r in lst}
+
+
+def test_write_states_pages_and_counts(tmp_path):
+    rows = [["k%04d" % i, "N%d" % i, 1, 1, "a", "TX", 2020, i % 7, 0, 0, 0] for i in range(1205)]
+    info = bs.write_states(rows, str(tmp_path), page_rows=500)
+    assert info == {"TX": {"enrolled": 1205, "pages": 3}}
+    pages = [json.load(open(tmp_path / "s" / ("TX-%d.json" % n))) for n in range(3)]
+    assert [len(p) for p in pages] == [500, 500, 205]
+    flat = [r for p in pages for r in p]
+    assert [r[7] for r in flat] == sorted((r[7] for r in flat), reverse=True)    # most approvals first across pages

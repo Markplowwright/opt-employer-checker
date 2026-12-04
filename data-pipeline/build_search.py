@@ -7,6 +7,8 @@ chunk, so a prefix like "equinox" needs the fence plus one to three chunks.
 Inputs : index.ndjson.gz (E-Verify, from build_index.py), h1b.json + h1b_meta.json (from fetch_h1b.py)
 Output : <out>/search/<data_date>/index.json   (the fence)
          <out>/search/<data_date>/cNNN.json    (arrays of rows)
+         <out>/search/<data_date>/s/<ST>-<page>.json   (browse by state: enrolled employers only, most H-1B first,
+                                                          STATE_PAGE_ROWS rows per page; counts are listed in index.json "states")
 
 Keys are the format-2 (rule E) keys the extension and the hash shards use, built with the same code
 (regroup and h1b_v2 from build_shards_v2). Brand (doing-business-as) entries are NOT rows: search shows
@@ -27,6 +29,7 @@ import os
 import sys
 
 ROWS_PER_CHUNK = 3000
+STATE_PAGE_ROWS = 500
 MAX_STATES = 6
 ROW_FIELDS = ["key", "name", "ev_total", "ev_open", "size", "states",
               "enrolled_year", "h1b_full", "h1b_partial", "staffing", "h1b_earlier"]
@@ -75,6 +78,34 @@ def chunks_for_prefix(fence, prefix):
     return out
 
 
+def state_rows(rows):
+    """{state code: rows} for employers with an open enrollment, most H-1B approvals first, then by key.
+    An employer lists up to MAX_STATES states, so it can appear under several."""
+    by_state = {}
+    for r in rows:
+        if r[3] > 0:
+            for st in r[5].split(","):
+                if st:
+                    by_state.setdefault(st, []).append(r)
+    for lst in by_state.values():
+        lst.sort(key=lambda r: (-r[7], -r[8], r[0]))     # r[7] last full year, r[8] current partial year
+    return by_state
+
+
+def write_states(rows, d, page_rows=STATE_PAGE_ROWS):
+    """Write <d>/s/<ST>-<n>.json pages. Returns {state: {"enrolled": count, "pages": n}} for index.json."""
+    sd = os.path.join(d, "s")
+    os.makedirs(sd, exist_ok=True)
+    info = {}
+    for st, lst in sorted(state_rows(rows).items()):
+        pages = [lst[i:i + page_rows] for i in range(0, len(lst), page_rows)]
+        for n, pg in enumerate(pages):
+            with open(os.path.join(sd, "%s-%d.json" % (st, n)), "wb") as f:
+                f.write(json.dumps(pg, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+        info[st] = {"enrolled": len(lst), "pages": len(pages)}
+    return info
+
+
 def write_search(rows, out_dir, build_meta, h1b_meta, full_fy, partial_fy, per_chunk=ROWS_PER_CHUNK):
     data_date = build_meta["data_date"]
     d = os.path.join(out_dir, "search", data_date)
@@ -87,8 +118,9 @@ def write_search(rows, out_dir, build_meta, h1b_meta, full_fy, partial_fy, per_c
         total += len(data)
         with open(os.path.join(d, fence[i]["f"]), "wb") as f:
             f.write(data)
+    states = write_states(rows, d)
     index = {
-        "data_date": data_date, "built": build_meta.get("built"),
+        "data_date": data_date, "states": states, "state_page_rows": STATE_PAGE_ROWS, "built": build_meta.get("built"),
         "rows": len(rows), "chunks": fence, "row_fields": ROW_FIELDS,
         "h1b_full_fy": full_fy, "h1b_partial_fy": partial_fy,
         "h1b_built": h1b_meta.get("built"),
