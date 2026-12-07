@@ -137,7 +137,7 @@ jobs:
         run: python check_golden.py ../build/index.ndjson.gz
       - name: Add the About page, the speed-test page and the lookup code it uses
         run: |
-          cp site/index.html site/speedtest.html site/icon.svg site/favicon-32.png _site/
+          cp site/index.html site/speedtest.html site/icon.svg site/favicon-32.png site/sitemap.xml site/google6d49091001319062.html _site/
           mkdir -p _site/search
           cp site/search/index.html site/search/app.js site/search/us-map.js site/search/logo-horizontal.svg site/search/og-image.png _site/search/
           mkdir -p _site/lib
