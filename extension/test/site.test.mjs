@@ -23,3 +23,11 @@ test("About page uses the icon files and the speed test moved off the home page"
   assert.ok(existsSync(new URL("speedtest.html", site)));
   assert.ok(!about.includes("createShardClient"));
 });
+
+test("sitemap lists the About and search pages and the deploy copies it", () => {
+  const sm = readFileSync(new URL("sitemap.xml", site), "utf8");
+  assert.ok(sm.includes("<loc>https://markplowwright.github.io/opt-employer-checker/</loc>"));
+  assert.ok(sm.includes("<loc>https://markplowwright.github.io/opt-employer-checker/search/</loc>"));
+  const wf = readFileSync(new URL("../../.github/workflows/deploy-data-site.yml", import.meta.url), "utf8");
+  assert.ok(wf.includes("site/sitemap.xml"));
+});
