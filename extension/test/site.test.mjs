@@ -30,4 +30,6 @@ test("sitemap lists the About and search pages and the deploy copies it", () => 
   assert.ok(sm.includes("<loc>https://markplowwright.github.io/opt-employer-checker/search/</loc>"));
   const wf = readFileSync(new URL("../../.github/workflows/deploy-data-site.yml", import.meta.url), "utf8");
   assert.ok(wf.includes("site/sitemap.xml"));
+  assert.equal(readFileSync(new URL("google6d49091001319062.html", site), "utf8"), "google-site-verification: google6d49091001319062.html");
+  assert.ok(wf.includes("site/google6d49091001319062.html"));
 });
