@@ -16,7 +16,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function load(url, body, opts) {
   opts = opts || {};
-  const page = opts.handshake
+  const page = opts.generic
+    ? "<html><head><title>Jobs | LinkedIn</title></head><body>" + body + "</body></html>"
+    : opts.handshake
     ? "<html><head><title>Support Tech | Acme Corp | Handshake</title></head><body><main>" + body + "</main></body></html>"
     : "<html><head><title>Support Tech | Acme Corp | LinkedIn</title></head><body><div id=hdr><div class='job-details-jobs-unified-top-card__company-name'>Acme Corp</div><h1>Support Tech</h1></div>" + body + "</body></html>";
   const { document, window } = parseHTML(page);
@@ -44,6 +46,7 @@ const SC = {
   cards: ["/jobs/search-results/", "<div id=list>" + CARD("Other Role", "Honolulu, HI (On-site)") + CARD("Support Tech", "Chantilly, VA (On-site)") + "</div><div><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>", "?currentJobId=8001"],
   dupes: ["/jobs/search-results/", "<div id=list>" + CARD("Support Tech", "Chantilly, VA (On-site)") + CARD("Support Tech", "Chantilly, VA (On-site)") + "</div><div id=desc><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>", "?currentJobId=8001"],
   none: ["/jobs/view/5003/", "<div>nothing here</div>"],
+  generic: ["/jobs/search-results/", "<div id=hdr><div><a href='/company/acme-corp/'><div><p><a href='/company/acme-corp/'>Acme Corp</a></p></div></a></div><p><a href='/jobs/view/8001/'>Support Tech</a></p></div><div id=list>" + CARD("Other Role", "Honolulu, HI (On-site)") + CARD("Support Tech", "Chantilly, VA (On-site)") + "</div><div><h2>About the job</h2><div><p>" + TEXT + "</p><p>U.S. citizenship is required for this position.</p></div></div>", "?currentJobId=8001"],
 };
 const HSCARD = (id, emp, title) => "<div data-hook='job-result-card | " + id + "'><span>" + emp + "</span><div>" + title + "</div><div>$25-32/hr</div></div><div data-hook='job-result-card-footer'><span>Save</span></div>";
 const HSPAGE = "<div id=list>" + HSCARD(7001, "Other Co", "Other Role") + HSCARD(7002, "Acme Corp", "Support Tech") + "</div><div id=detail><div><div>Acme Corp</div><div>K-12 Education</div></div><a href='/jobs/7002'><h1>Support Tech</h1></a></div>";
@@ -72,7 +75,7 @@ if (arg === "hs" || arg === "hsnew" || arg === "hsold" || arg === "hsfresh") {
   process.exit(0);
 }
 const [path, body, search] = SC[arg];
-d = load({ pathname: path, search: search || "" }, body);
+d = load({ pathname: path, search: search || "" }, body, arg === "generic" ? { generic: true } : undefined);
 await sleep(900);
 if (process.argv[2] === "dupes") {
   // nothing tells the two identical cards apart yet: no chip may be guessed

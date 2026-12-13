@@ -192,3 +192,40 @@ test("card title match: exact line, or the title followed by LinkedIn's extra wo
   assert.equal(h("a"), true); assert.equal(h("b"), true); assert.equal(h("c"), false); assert.equal(h("e"), false);
   assert.equal(OptReader.titleJob({ title: "(7) Tier 2 Operations Support Specialist | Booz Allen Hamilton | LinkedIn" }), "Tier 2 Operations Support Specialist");
 });
+
+// ---- newer search layout: the tab title is only "Jobs | LinkedIn" (seen 2026-12-12), so the page's own job header is used ----
+const gt = load("jobs-search-generic-title.html");
+const OPEN = { pathname: "/jobs/search-results/", search: "?currentJobId=4496760388&origin=X" };
+const gtCards = () => OptReader.readCards(gt).map((c) => c.el);
+
+test("generic tab title: the employer comes from the header above the job-title link that carries the address's job id", () => {
+  const d = OptReader.readDetail(gt, OPEN);
+  assert.equal(d.name, "Navan");
+  assert.ok(!gtCards().some((c) => c.contains(d.anchor)), "the chip anchor must not be inside a list card");
+});
+
+test("generic tab title: the job title is read from the header only when the caller passes the address", () => {
+  assert.equal(OptReader.titleJob(gt, OPEN, gtCards()), "IT Support Engineer");
+  assert.equal(OptReader.titleJob(gt), "");                       // unchanged behaviour without the address
+});
+
+test("generic tab title: a pane still showing another job (address has a different id) gives nothing", () => {
+  const other = { pathname: "/jobs/search-results/", search: "?currentJobId=1234567" };
+  assert.equal(OptReader.readDetail(gt, other), null);
+  assert.equal(OptReader.titleJob(gt, other, gtCards()), "");
+});
+
+test("generic tab title: the Apply/Continue link and 'Show Premium Insights' are never taken as the title or the employer", () => {
+  const { document: d } = parseHTML('<html><head><title>Jobs | LinkedIn</title></head><body><div><a href="/company/acme/insights/?x=1">Show Premium Insights</a><div><a href="/jobs/view/77/apply/">Continue</a></div></div></body></html>');
+  assert.equal(OptReader.readDetail(d, { pathname: "/jobs/search-results/", search: "?currentJobId=77" }), null);
+});
+
+test("generic tab title: a job link inside a list card is not the header", () => {
+  const { document: d } = parseHTML('<html><head><title>Jobs | LinkedIn</title></head><body><section><div><img alt="x" src="x"><a href="/jobs/view/88/"><span>Help Desk</span></a><p>Acme Corp</p><p>Austin, TX (On-site)</p></div></section></body></html>');
+  assert.equal(OptReader.readDetail(d, { pathname: "/jobs/search-results/", search: "?currentJobId=88" }), null);
+});
+
+test("a tab title that does name the job still wins over the header (older layouts unchanged)", () => {
+  const d = OptReader.readDetail(load("job-view.html"), { pathname: "/jobs/view/4486644520/", search: "" });
+  assert.equal(d.name, "Jobot");
+});
