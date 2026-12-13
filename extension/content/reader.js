@@ -6,6 +6,8 @@
 //   1. classic list cards      (readable artdeco names + data-job-id)
 //   2. location-line cards     (newer layout: a card is the block around ONE location line + a logo or job link)
 //   3. title-confirmed employer for the detail pane / single job page ("<job> | <Employer> | LinkedIn")
+//   3b. when the tab title is only "Jobs | LinkedIn" (the newer search layout), the open job's own header: the job title is a
+//      link to /jobs/view/<the id in the page address> and the employer link sits above it
 //   4. company page jobs tab   ("<Employer>: Jobs | LinkedIn")
 // tests/fixtures hold a compact copy of each page type; if LinkedIn changes one, its test fails.
 (function (root) {
@@ -114,9 +116,46 @@
     return m ? m[1] : "";
   }
   // The job title from the page title ("<job> | <Employer> | LinkedIn"), with LinkedIn's "(3) " unread-count prefix removed.
-  function titleJob(doc) {
+  // When the tab title does not name the job (the newer search layout says only "Jobs | LinkedIn"), the page's own job header
+  // is used instead, if the caller passes the page address (and the list card elements, so a card's link is never taken).
+  function titleJob(doc, loc, cardEls) {
     var m = /^(.+?)\s*\|\s*[^|]+?\s*\|\s*LinkedIn$/.exec(clean(doc.title).replace(/^\(\d+\)\s*/, ""));
-    return m ? m[1] : "";
+    if (m) return m[1];
+    var ph = loc ? paneHeader(doc, loc, cardEls || []) : null;
+    return ph ? ph.title : "";
+  }
+  // ---- 3b. the open job's header, read from the page (no tab title to go by)
+  // The job title in the header is a link to /jobs/view/<id>, with the SAME id as the page address, so it is that job's header and
+  // nothing else (a pane still showing the previous job has another id and gives nothing). The employer link is the first real
+  // company link above it in the same header block. Links inside list cards are never used.
+  var APPLY_TEXT = /^(apply|apply now|easy apply|continue|continue to apply|reapply|save|saved)$/i;
+  var NOT_EMPLOYER_LINK = /\/company\/[^/?#]+\/(insights|admin|posts|about|people|jobs|events|videos)(\/|\?|#|$)/i;
+  function inAny(el, els) { for (var i = 0; i < els.length; i++) if (els[i] === el || els[i].contains(el)) return true; return false; }
+  function paneHeader(doc, loc, cardEls) {
+    try {
+      var id = jobIdFrom(loc);
+      if (!id) return null;
+      var ls = doc.querySelectorAll("a[href*='/jobs/view/" + id + "']");
+      for (var i = 0; i < ls.length; i++) {
+        var a = ls[i], title = clean(a.textContent);
+        if (!title || title.length > 150 || APPLY_TEXT.test(title) || inAny(a, cardEls) || (a.closest && a.closest("button"))) continue;
+        for (var el = a.parentElement, up = 0; el && up < 8; el = el.parentElement, up++) {
+          var grew = false;
+          for (var k = 0; k < cardEls.length; k++) if (el.contains(cardEls[k])) grew = true;
+          if (grew) break;                                                 // reached the list: this is not the header any more
+          // querySelectorAll lists the links in page order, so everything before the job-title link comes above it
+          var cl = el.querySelectorAll("a[href*='/company/'], a[href*='/jobs/view/" + id + "']");
+          for (var j = 0; j < cl.length && cl[j] !== a; j++) {
+            if (cl[j].getAttribute("href").indexOf("/company/") < 0) continue;
+            var t = clean(cl[j].textContent);
+            if (!t || t.length > 80 || NOT_EMPLOYER_LINK.test(cl[j].getAttribute("href") || "")) continue;
+            if (inAny(cl[j], cardEls)) continue;
+            return { title: title, employer: t, el: cl[j] };
+          }
+        }
+      }
+    } catch (e) { /* fall through */ }
+    return null;
   }
   // Does this list card show exactly this job title on a line of its own? (cards carry no job id in the newer layout)
   function cardHasTitle(card, title) {
@@ -171,7 +210,10 @@
 
     if (!/\/jobs\/view\//.test(path) && !/currentJobId=/.test(search)) return null; // no selected job on this page
     var want = titleEmployer(doc);
-    if (!want) return null;
+    if (!want) {                                                                   // newer search layout: tab title is only "Jobs | LinkedIn"
+      var ph = paneHeader(doc, loc, readCards(doc).map(function (c) { return c.el; }));
+      return ph ? { el: ph.el, anchor: ph.el.parentElement || ph.el, name: ph.employer } : null;
+    }
     var cards = readByLocation(doc), ls = doc.querySelectorAll("a[href*='/company/']");
     for (var i = 0; i < ls.length; i++) {
       var t = clean(ls[i].textContent);
@@ -271,7 +313,7 @@
     } catch (e) { return null; }
   }
 
-  var api = { paneSig: paneSig, paneHasTitle: paneHasTitle, titleJob: titleJob, cardHasTitle: cardHasTitle, cardJobId: cardJobId, readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
+  var api = { paneHeader: paneHeader, paneSig: paneSig, paneHasTitle: paneHasTitle, titleJob: titleJob, cardHasTitle: cardHasTitle, cardJobId: cardJobId, readDescription: readDescription, blockText: blockText, jobIdFrom: jobIdFrom, titleSlot: titleSlot, readCards: readCards, readDetail: readDetail, applies: applies, titleEmployer: titleEmployer, clean: clean };
   root.OptReader = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

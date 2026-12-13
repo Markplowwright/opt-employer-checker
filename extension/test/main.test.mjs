@@ -20,6 +20,10 @@ test("with no job id on the cards, the card showing the open job's title turns o
   const c = run("cards");   // page order: the open job's detail chip, then the Other Role card, then the Support Tech card
   assert.deepEqual(c, ["U.S. citizen / clearance", "E-Verify", "H-1B 50", "Citizen / clearance"]);
 });
+test("generic tab title ('Jobs | LinkedIn', newer search layout): the header gives the employer and title, so the open job still gets its chip and its card turns orange", () => {
+  const c = run("generic");   // page order: the open job's header chip, then the Other Role card, then the Support Tech card
+  assert.deepEqual(c, ["U.S. citizen / clearance", "E-Verify", "H-1B 50", "Citizen / clearance"]);
+});
 test("two cards with the same title: neither is guessed, then only the card the person clicked turns orange", () => {
   const out = execFileSync(process.execPath, [new URL("./main-worker.mjs", import.meta.url).pathname, "dupes"], { encoding: "utf8" }).trim().split("\n");
   const before = JSON.parse(out.find((l) => l.startsWith("BEFORE ")).slice(7));

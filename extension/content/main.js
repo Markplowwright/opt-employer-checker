@@ -97,11 +97,12 @@
       lastCards = cardList;
       var targets = cardList.map(function (c) { return { anchor: c.anchor, card: c.el, name: c.name, kind: "card", rec: c }; });
       var d = R.readDetail(document, location);
+      var cardEls = cardList.map(function (c) { return c.el; });
       var open = { lines: undefined, wait: false };
       if (tracker) {
         try {
-          open = tracker.update({ id: R.jobIdFrom(location), title: R.titleJob(document), cards: cardList, detail: d,
-            paneSig: function () { return d ? R.paneSig(d.el, cardList.map(function (c) { return c.el; }), R.titleJob(document)) : ""; },
+          open = tracker.update({ id: R.jobIdFrom(location), title: R.titleJob(document, location, cardEls), cards: cardList, detail: d,
+            paneSig: function () { return d ? R.paneSig(d.el, cardList.map(function (c) { return c.el; }), R.titleJob(document, location, cardEls)) : ""; },
             paneHasTitle: function (title) { return !!d && R.paneHasTitle(d.el, cardList.map(function (c) { return c.el; }), title); },
             getText: function () { var ds = R.readDescription(document, location); return ds ? ds.text : ""; } });
         } catch (e2) { open = { lines: undefined, wait: false }; }
