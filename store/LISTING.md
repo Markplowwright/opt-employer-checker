@@ -40,7 +40,7 @@ PRIVATE
 IMPORTANT
 This tool cannot tell you whether an employer will sign an I-983 training plan, and it is not legal advice. Ask your DSO. It is an independent project, not affiliated with DHS, USCIS, E-Verify or LinkedIn. The data comes from the public E-Verify employer search and the USCIS H-1B Employer Data Hub.
 
-Free and open source: https://github.com/Markplowwright/opt-employer-checker
+Free. Source code: https://github.com/Markplowwright/opt-employer-checker
 About page and privacy policy: https://markplowwright.github.io/opt-employer-checker/
 
 **Images** (all in this folder):

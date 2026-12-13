@@ -103,7 +103,7 @@ To run it from source instead (for development): clone this repo, open `chrome:/
 
 ## License
 
-The code is [MIT licensed](LICENSE). The data comes from public U.S. government sources (E-Verify and the USCIS H-1B Employer Data Hub); it is not covered by this license.
+© 2026 Mark Plowright. All rights reserved. The data comes from public U.S. government sources (E-Verify and the USCIS H-1B Employer Data Hub); it is not covered by this notice.
 
 ## Status
 
