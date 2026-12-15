@@ -41,7 +41,15 @@ nav a:hover{color:var(--brass)}
 .hero{background:var(--soft);padding:2rem 0 2.2rem;text-align:center}
 .hero h1{font-size:clamp(1.5rem,4.5vw,2.2rem);margin:0 0 1.2rem;color:var(--navy)}
 .video{aspect-ratio:16/9;background:var(--navy);color:var(--ivory);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:0}
-.video video{width:100%;height:100%;background:#000}
+.video video{width:100%;height:100%;background:#000;display:block}
+.vbox{position:relative;width:100%;height:100%}
+.vbar{display:none}
+.vbox.mini{position:fixed;right:12px;bottom:12px;width:min(320px,62vw);height:auto;aspect-ratio:16/9;z-index:60;border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.4);border:2px solid var(--brass);background:#000}
+.vbox.mini .vbar{display:flex;justify-content:space-between;position:absolute;top:0;left:0;right:0;z-index:2;padding:.25rem;background:linear-gradient(#000a,#0000)}
+.vbar button{background:#000b;color:#fff;border:1px solid #fff5;border-radius:8px;font:600 .8rem system-ui,sans-serif;padding:.35rem .6rem;min-height:32px;cursor:pointer}
+.vbox.mini.gone{display:none}
+#vpill{position:fixed;right:12px;bottom:12px;z-index:60;background:var(--navy);color:var(--ivory);border:2px solid var(--brass);border-radius:999px;padding:.6rem 1rem;font:600 .9rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer}
+#vpill[hidden]{display:none}
 .play{width:64px;height:64px;border-radius:50%;background:var(--brass);position:relative}
 .play::after{content:"";position:absolute;left:25px;top:19px;border-left:19px solid var(--navy);border-top:13px solid transparent;border-bottom:13px solid transparent}
 .read{background:#fff;border:1px solid #e4d7b5;border-left:5px solid var(--brass);border-radius:10px;padding:.8rem 1rem;margin:1.2rem auto 0;max-width:36rem;text-align:left}
@@ -52,7 +60,8 @@ nav a:hover{color:var(--brass)}
 </style>
 <section class="hero" id="top"><div class="wrap">
 <h1>Check E-Verify and H-1B before you apply.</h1>
-<div class="video" id="video"><video controls preload="metadata" poster="poster.jpg" playsinline><source src="video.mp4" type="video/mp4">Your browser can't play this video. Read the steps below.</video></div>
+<div class="video" id="video"><div class="vbox" id="vbox"><div class="vbar" id="vbar"><button type="button" id="vback" aria-label="Back to the big video">&#8593; Back to video</button><button type="button" id="vclose" aria-label="Hide the small video (it keeps playing)">&#10005;</button></div><video controls preload="metadata" poster="poster.jpg" playsinline><source src="video.mp4" type="video/mp4">Your browser can't play this video. Read the steps below.</video></div></div>
+<button type="button" id="vpill" hidden>&#9654; Video still playing &middot; Show</button>
 <details class="tx"><summary>Read the video's words</summary>
 <p>If you are an international student in the United States, understand this first: an offer letter alone does not mean you should accept the job.</p>
 <p>OPT Employer Checker is a free Chrome extension, so open its Chrome Web Store page and press Add to Chrome.</p>
@@ -278,6 +287,16 @@ zoom.onclick=()=>zoom.close();
 document.getElementById("copy").onclick=()=>{const s=document.getElementById("copied");const fail=()=>s.textContent="Select the text above and copy it.";try{navigator.clipboard.writeText(document.getElementById("cite").textContent).then(()=>s.textContent="Copied.",fail)}catch(e){fail()}};
 function route(){const h=location.hash.slice(1),d=h==="dso";document.getElementById("home").hidden=d;document.getElementById("dsopage").hidden=!d;if(d)scrollTo(0,0);else{const t=h&&document.getElementById(h);if(t)t.scrollIntoView()}}
 addEventListener("hashchange",route);route();
+
+(function(){var wrap=document.getElementById("video"),box=document.getElementById("vbox"),v=box.querySelector("video"),pill=document.getElementById("vpill"),off=false,dismissed=false;
+function started(){return v.currentTime>0&&!v.ended}
+function upd(){var mini=off&&started()&&!dismissed;box.classList.toggle("mini",off&&started());box.classList.toggle("gone",off&&started()&&dismissed);pill.hidden=!(off&&started()&&dismissed&&!v.paused)}
+new IntersectionObserver(function(e){off=!e[0].isIntersecting;if(!off)dismissed=false;upd()},{threshold:0.15}).observe(wrap);
+["play","pause","ended","seeked"].forEach(function(n){v.addEventListener(n,upd)});
+document.getElementById("vclose").onclick=function(){dismissed=true;upd()};
+pill.onclick=function(){dismissed=false;upd()};
+document.getElementById("vback").onclick=function(){wrap.scrollIntoView({behavior:"smooth",block:"center"})};
+})();
 </script>
 </body>
 </html>
