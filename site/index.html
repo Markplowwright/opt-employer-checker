@@ -126,7 +126,7 @@ dialog::backdrop{background:rgba(10,15,25,.8)}
 .chiprow{display:flex;flex-wrap:wrap;gap:.5rem}
 .chip{font:600 .85rem system-ui,sans-serif;border:2px solid transparent;border-radius:999px;padding:.3rem .8rem;cursor:pointer}
 .chip[aria-pressed=true]{border-color:var(--navy)}
-.g{background:#e1f3e8;color:#0d5c33}.a{background:#fff1b8;color:#5c4500}.p{background:#ece7fb;color:#4b2a99}.n{background:#e9ecf0;color:#3b4450}.e{background:#fcefd2;color:#7a4300}.b{background:#e6edfa;color:#1b3a80}.o{background:#ffe0cc;color:#7a2a00}.r{background:#fbe3df;color:#8a1f11}
+.g{background:#e1f3e8;color:#0d5c33}.warn{background:#fff1b8;color:#5c4500}.related{background:#ece7fb;color:#4b2a99}.n{background:#e9ecf0;color:#3b4450}.e{background:#fcefd2;color:#7a4300}.b{background:#e6edfa;color:#1b3a80}.o{background:#ffe0cc;color:#7a2a00}.r{background:#fbe3df;color:#8a1f11}
 .meaning{margin-top:1rem;border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;min-height:8.5rem;border-left-width:8px}
 .meaning p{margin:.3rem 0}
 </style>
@@ -209,6 +209,13 @@ details.pv p{margin:.2rem 0 .8rem}
 </section>
 <section class="wrap" id="about">
 <style>#about h2{margin:2.5rem 0 1rem}</style>
+<h2>What's next</h2>
+<p>This is a personal project, so these are plans, not promises, and there are no dates.</p>
+<ul>
+<li>More job sites beyond LinkedIn and Handshake.</li>
+<li>Regular data refreshes, with the data date always shown.</li>
+</ul>
+
 <h2>Not affiliated</h2>
 <p>OPT Employer Checker is an independent project. It is not affiliated with, endorsed by, or sponsored by DHS, USCIS, E-Verify or LinkedIn. It is made by a student on OPT for other students.</p>
 <h2>Free</h2>
@@ -246,18 +253,18 @@ details.pv p{margin:.2rem 0 .8rem}
 
 <script>
 const chips=[
-["g","E-Verify: enrolled","Green: an open E-Verify enrollment is on file.","Still ask the employer to confirm, and ask whether they will sign your I-983."],
-["a","E-Verify: enrolled, ends 2027-06-30","Amber: enrolled, but an end date needs a closer look.","Ask the employer for their E-Verify company ID."],
-["p","E-Verify: related name","Purple: not an exact match, but a similar name is enrolled.","Treat it as a lead. Check the legal employer name."],
-["e","E-Verify: ended","Tan: every enrollment under this exact name has ended.","Another legal entity of the employer may still be enrolled. Ask."],
-["n","E-Verify: not found","Grey: the name is not in our data. This does not mean “not enrolled”.","Ask for the legal name and E-Verify company ID."],
-["r","E-Verify: couldn't check","Red: the data could not be loaded.","Try again. It says nothing about the employer."],
-["b","H-1B: 12 · FY2025","Blue: example of 12 petitions approved in that fiscal year.","It shows past sponsorship, not a promise."],
-["a","H-1B: 0 · FY2025","Amber: approvals in earlier years, none in the latest full year.","Ask whether they still sponsor, or file under another name."],
-["o","U.S. citizen / clearance","Orange (LinkedIn only): the job post itself states a citizenship, green card or clearance requirement.","Read the full post and check with the employer."]];
+["chip g","E-Verify: enrolled","Green: an open E-Verify enrollment is on file.","Still ask the employer to confirm, and ask whether they will sign your I-983."],
+["chip warn","E-Verify: enrolled, ends 2027-06-30","Amber: enrolled, but an end date needs a closer look.","Ask the employer for their E-Verify company ID."],
+["chip related","E-Verify: related name","Purple: not an exact match, but a similar name is enrolled. This is a lead, not a confirmed match.","Click the chip to see the legal name and each enrollment's status, then check the legal employer name on your offer letter or Form I-983."],
+["chip e","E-Verify: ended","Tan: every enrollment under this exact name has ended.","Another legal entity of the employer may still be enrolled. Ask."],
+["chip n","E-Verify: not found","Grey: the name is not in our data. This does not mean “not enrolled”.","Ask for the legal name and E-Verify company ID."],
+["chip r","E-Verify: couldn’t check","Red: the data could not be loaded.","Try again. It says nothing about the employer."],
+["chip b","H-1B: 12 · FY2025","Blue: example of 12 petitions approved in that fiscal year.","It shows past sponsorship, not a promise."],
+["chip warn","H-1B: 0 · FY2025","Amber: approvals in earlier years, none in the latest full year.","Ask whether they still sponsor, or file under another name."],
+["chip o","U.S. citizen / clearance","Orange (LinkedIn only): the job post itself states a citizenship, green card or clearance requirement.","Read the full post and check with the employer."]];
 const row=document.getElementById("row");
 function pick(i){[...row.children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));document.getElementById("what").textContent=chips[i][2];document.getElementById("do").textContent=chips[i][3];const c=getComputedStyle(row.children[i]),m=document.querySelector(".meaning");m.style.borderLeftColor=c.color;m.style.backgroundColor="color-mix(in srgb, "+c.backgroundColor+" 40%, white)"}
-chips.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className="chip "+c[0];b.textContent=c[1];b.onclick=()=>pick(i);row.appendChild(b)});
+chips.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className=c[0];b.textContent=c[1];b.onclick=()=>pick(i);row.appendChild(b)});
 pick(0);
 
 document.getElementById("today").textContent=new Date().toISOString().slice(0,10);
