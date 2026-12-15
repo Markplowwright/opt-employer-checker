@@ -1,130 +1,146 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OPT Employer Checker: about, data and privacy</title>
 <meta name="description" content="OPT Employer Checker is a free, unofficial Chrome extension that shows E-Verify and H-1B information next to employers on LinkedIn job pages.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<meta name="description" content="A free Chrome extension that shows E-Verify and H-1B information on LinkedIn and Handshake job pages, for F-1 and STEM OPT job seekers.">
 <style>
-:root{--navy:#22314a;--brass:#c8a45c;--ivory:#f3ead7;--ink:#1b1f24;--muted:#5a6472;--line:#d9dde3}
+:root{--navy:#22314a;--brass:#c8a45c;--ivory:#f3ead7;--ink:#1b1f24;--muted:#5a6472;--line:#d9dde3;--bg:#fff;--soft:#f4f2ec}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
-header{background:var(--navy);color:var(--ivory);padding:2.5rem 1rem}
-.wrap{max-width:44rem;margin:0 auto;padding:0 1rem}
-.brand{display:flex;flex-direction:column;align-items:center;gap:.9rem;text-align:center}
-.brand svg{width:88px;height:88px;display:block}
-.brand h1{margin:0;font-size:1.6rem;line-height:1.1;letter-spacing:-.01em;font-weight:800}
-.brand p{margin:0;color:#b9c3d3;font-size:.9rem}
-main{padding:1.5rem 0 3rem}
-h2{font-size:1.2rem;margin:2rem 0 .4rem;letter-spacing:-.005em}
-p,li{margin:.4rem 0}
-ul{padding-left:1.25rem}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:4rem}
+body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:52rem;margin:0 auto;padding:0 1rem}
+h1,h2,h3{line-height:1.2;letter-spacing:-.01em}
 a{color:#1d4f91}
-.note{background:#f6f1e4;border:1px solid #e4d7b5;border-radius:10px;padding:.8rem 1rem;margin:1.2rem 0}
-.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 10px;border-radius:999px;font-size:.78rem;font-weight:600;white-space:nowrap}
-.chip svg{margin-left:-4px}
-.chip.h{background:#e6edfa;color:#1b3a80}.chip.ok{background:#e1f3e8;color:#0d5c33}.chip.ended{background:#fcefd2;color:#7a4300}.chip.none{background:#e9ecf0;color:#3b4450}.chip.warn{background:#fff1b8;color:#5c4500}.chip.related{background:#ece7fb;color:#4b2a99}.chip.error{background:#fbe3df;color:#8a1f11}.chip.post{background:#ffe0cc;color:#7a2a00}
-h3{font-size:1rem;margin:1.2rem 0 .2rem}
-.chipdoc dt{margin-top:.9rem}.chipdoc dd{margin-top:.35rem}
-.sm{font-size:.88rem;color:var(--muted)}
-dl{margin:.4rem 0}
-dt{font-weight:700;margin-top:.7rem}
-dd{margin:.1rem 0 0}
-.btn{display:inline-block;background:var(--navy);color:var(--ivory);text-decoration:none;font-weight:700;padding:.65rem 1.2rem;border-radius:10px}
-.btn:hover{background:#2d4166}
-.btn.alt{background:transparent;color:var(--navy);border:2px solid var(--navy);padding:calc(.65rem - 2px) calc(1.2rem - 2px);margin-left:.5rem}
-.btn.alt:hover{background:var(--navy);color:var(--ivory)}
-@media (max-width:520px){.btn.alt{margin:.6rem 0 0}}
-.install{text-align:center;margin:1.4rem 0}
-footer{border-top:1px solid var(--line);padding:1.2rem 0;color:var(--muted);font-size:.85rem}
-code{background:#f1f3f6;padding:.05rem .3rem;border-radius:4px;font-size:.9em}
+img{max-width:100%;height:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand">
-    <svg viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OPT Employer Checker icon"><rect width="128" height="128" rx="28" fill="#22314a"/><rect x="8" y="24" width="98" height="42" rx="21" fill="#f3ead7"/><circle cx="29" cy="45" r="12.5" fill="#22314a"/><polyline points="23.2,45.5 27.5,49.8 35.0,40.5" fill="none" stroke="#f3ead7" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="50" y="39" width="42" height="12" rx="6" fill="#22314a"/><rect x="24" y="72" width="96" height="42" rx="21" fill="#c8a45c"/><rect x="44" y="84" width="56" height="12" rx="6" fill="#22314a"/></svg>
-    <div>
-      <h1>OPT Employer Checker</h1>
-      <p>Free, unofficial. Not affiliated with DHS or USCIS.</p>
-    </div>
-  </div>
-</header>
-<main class="wrap">
-  <p>A free Chrome extension that shows E-Verify and H-1B information next to employers on LinkedIn job pages (and on Handshake, if you turn that on), so F-1 and STEM OPT job seekers can spot problems before they accept an offer.</p>
+<style>
+.demo{background:#fff1b8;color:#5c4500;font-size:.85rem;text-align:center;padding:.35rem 1rem}
+nav{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:3px solid var(--brass)}
+nav .wrap{display:flex;flex-wrap:wrap;gap:.2rem 1.1rem;align-items:center;padding-top:.6rem;padding-bottom:.6rem}
+nav a{color:var(--ivory);text-decoration:none;font-size:.9rem}
+nav a.logo{font-weight:800;margin-right:auto}
+nav a:hover{color:var(--brass)}
+@media (max-width:640px){nav{position:static}nav .wrap{flex-wrap:nowrap;overflow-x:auto;gap:1rem;white-space:nowrap;-webkit-overflow-scrolling:touch}nav a.logo{margin-right:.4rem}nav a{font-size:.95rem;padding:.2rem 0}}
+</style>
+<nav><div class="wrap">
+<a class="logo" href="#top">OPT Employer Checker</a>
+<a href="#how">How to use</a><a href="#search">Search</a><a href="#chips">Colours</a><a href="#ask">Before you accept</a><a href="#faq">Questions</a><a href="#privacy">Privacy</a><a href="#dso">For DSOs</a>
+</div></nav>
 
-  <div class="install">
-    <a class="btn" href="https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod" rel="noopener">Add to Chrome (free)</a>
-    <a class="btn alt" href="search/">Search all employers</a>
-    <p class="sm">Now available on the Chrome Web Store. Version 1.0.6. Works on LinkedIn job pages in Chrome, and on Handshake if you turn it on. No account, no ads, no tracking. Or look up any employer by name, no extension needed.</p>
-  </div>
+<main id="home">
+<style>
+.hero{background:var(--soft);padding:2rem 0 2.2rem;text-align:center}
+.hero h1{font-size:clamp(1.5rem,4.5vw,2.2rem);margin:0 0 1.2rem;color:var(--navy)}
+.video{aspect-ratio:16/9;background:var(--navy);color:var(--ivory);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;padding:0}
+.video video{width:100%;height:100%;background:#000}
+.play{width:64px;height:64px;border-radius:50%;background:var(--brass);position:relative}
+.play::after{content:"";position:absolute;left:25px;top:19px;border-left:19px solid var(--navy);border-top:13px solid transparent;border-bottom:13px solid transparent}
+.read{background:#fff;border:1px solid #e4d7b5;border-left:5px solid var(--brass);border-radius:10px;padding:.8rem 1rem;margin:1.2rem auto 0;max-width:36rem;text-align:left}
+.tx{max-width:36rem;margin:.6rem auto 0;text-align:left;font-size:.9rem;color:var(--muted)}.tx summary{cursor:pointer;font-weight:600}.try{font-size:.85rem;color:var(--muted);margin:.6rem 0 0}
+.btn{display:inline-block;background:var(--navy);color:var(--ivory);text-decoration:none;font-weight:700;padding:.65rem 1.2rem;border-radius:10px;border:2px solid var(--navy);margin:.3rem}
+.btn.alt{background:transparent;color:var(--navy)}
+.sub{color:var(--muted);margin:1rem auto 0;max-width:36rem}
+</style>
+<section class="hero" id="top"><div class="wrap">
+<h1>Check E-Verify and H-1B before you apply.</h1>
+<div class="video" id="video"><video controls preload="metadata" poster="poster.jpg" playsinline><source src="video.mp4" type="video/mp4">Your browser can't play this video. Read the steps below.</video></div>
+<details class="tx"><summary>Read the video's words</summary>
+<p>If you are an international student in the United States, understand this first: an offer letter alone does not mean you should accept the job.</p>
+<p>OPT Employer Checker is a free Chrome extension, so open its Chrome Web Store page and press Add to Chrome.</p>
+<p>On a LinkedIn job, two labels appear next to the employer: one for E-Verify, and one for H-1B.</p>
+<p>Click a label to see the matched name, enrollment dates, H-1B approvals by year, and sources.</p>
+<p>It also works on Handshake once you turn it on, so look for the blue dot. Press Turn on. Then press Turn on Handshake, and choose Allow when Chrome asks. Now the same labels appear on Handshake jobs.</p>
+<p>To check without installing anything, open the employer search page and type three letters. Look for the exact company name, filter the results, and press Details.</p>
+<p>Green means enrolled, amber means look closer, tan means ended, and grey means not found, which does not mean not enrolled.</p>
+<p>Before you accept, ask for their E-Verify company ID, ask if they will sign your I-983, and take the offer to your DSO, because this tool is unofficial and not legal advice.</p>
+</details>
+<p class="sub">A free Chrome extension that shows E-Verify and H-1B information on LinkedIn job pages (and Handshake, if you turn it on), for F-1 and STEM OPT job seekers.</p>
+<p><a class="btn" href="https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod">Add to Chrome (free)</a><a class="btn alt" href="https://markplowwright.github.io/opt-employer-checker/search/">Search employers</a></p>
+<p class="try"><strong>Search employers</strong> looks up a company by name, with nothing to install. <a href="#search">How it works</a></p>
+<p class="try">Free. No account, ads or tracking. <a href="#privacy">Read the privacy details</a></p>
+<p class="read"><strong>Please read:</strong> this tool cannot guarantee that an employer will sign an I-983, and it is not legal advice. Your DSO (your school's international student adviser) is the authority.</p>
+</div></section>
 
-  <div class="note"><strong>Please read:</strong> this tool cannot guarantee that an employer will sign an I-983, and it is not legal advice. Your DSO is the authority. Ask your DSO.</div>
+<section class="wrap" id="how">
+<style>
+#how h2,#chips h2,#faq h2,#privacy h2{margin:2.5rem 0 1rem}
+.step{display:flex;gap:1rem;margin:0 0 1.8rem}
+.num{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--navy);color:var(--ivory);display:grid;place-items:center;font-weight:800}
+.step>div{min-width:0}
+.step h3{margin:.2rem 0 .3rem}
+.step p{margin:0 0 .6rem}
+.step img.narrow{max-width:min(22rem,100%)}
+.step img{border:1px solid var(--line);border-radius:10px;cursor:zoom-in;display:block}
+dialog{border:0;border-radius:10px;padding:0;width:min(96vw,1200px);cursor:zoom-out}
+dialog img{display:block;width:100%}
+dialog::backdrop{background:rgba(10,15,25,.8)}
+</style>
+<h2>How to use it</h2>
+<div class="step"><div class="num">1</div><div><h3>Add it to Chrome</h3><p>Click “Add to Chrome”. No account or sign-in.</p></div></div>
+<div class="step"><div class="num">2</div><div><h3>Open a job on LinkedIn</h3><p>Two small labels appear next to the employer name. Click a picture to enlarge it.</p><img src="img/step2.jpg" alt="LinkedIn job list with E-Verify and H-1B labels beside employer names"></div></div>
+<div class="step"><div class="num">3</div><div><h3>Click a label for details</h3><p>See enrollment dates, H-1B approvals by year and links to the sources. Then confirm with the employer and your DSO.</p><img src="img/step3.jpg" alt="Details panel with E-Verify enrollment and H-1B approvals by year"></div></div>
+<h3 id="handshake">Also works on Handshake (optional)</h3>
+<p>Handshake is off until you turn it on.</p>
+<style>
+.dotdemo{background:var(--soft);border-radius:10px;padding:1.2rem;display:flex;flex-wrap:wrap;align-items:center;gap:.8rem}
+.dotchip{position:relative;font:600 .85rem system-ui,sans-serif;background:#e1f3e8;color:#0d5c33;border-radius:999px;padding:.3rem .8rem;animation:optring 1.6s ease-out infinite}
+.dotchip::after{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#1f5fbf;border:2px solid #fff}
+@keyframes optring{0%{box-shadow:0 0 0 0 rgba(31,95,191,.6)}100%{box-shadow:0 0 0 9px rgba(31,95,191,0)}}
+.step img.mid{max-width:min(28rem,100%)}
+</style>
+<div class="step"><div class="num">A</div><div><h3>Look for the blue dot</h3><p>On a LinkedIn job, a blue dot appears on the label next to the employer name. Click that label.</p><div class="dotdemo"><strong>Employer name</strong><span class="dotchip">✓ E-Verify: enrolled</span></div></div></div>
+<div class="step"><div class="num">B</div><div><h3>Press “Turn on”</h3><p>The panel opens with a “Handshake support” line at the top. Already closed it? Use “Handshake settings” at the bottom of any panel.</p><img class="mid" src="img/hs-banner.jpg" alt="Panel with a Handshake support line and a Turn on button"></div></div>
+<div class="step"><div class="num">C</div><div><h3>Allow Handshake</h3><p>A new page opens. Choose “Turn on Handshake” and allow joinhandshake.com when Chrome asks. Your school's own Handshake address is included.</p><img class="narrow" src="img/hs-optin.jpg" alt="Handshake support page with the Turn on Handshake button"></div></div>
+<div class="step"><div class="num">D</div><div><h3>Open a job on Handshake</h3><p>The same E-Verify and H-1B labels appear. The orange citizen / clearance label is LinkedIn only.</p><img src="img/hs-chips.jpg" alt="Handshake job list with E-Verify and H-1B labels beside employer names"></div></div>
+</section>
+<section class="wrap" id="search">
+<style>#search h2{margin:2.5rem 0 .6rem}#search li{margin:.35rem 0}</style>
+<h2>Search employers without installing</h2>
+<p>The search page is a website that uses the same E-Verify and H-1B data as the extension. Use it on a phone, or to check a company you found somewhere other than LinkedIn or Handshake.</p>
+<div class="step"><div class="num">1</div><div><h3>Type a company name</h3><p>Enter at least 3 letters. You'll see legal names and “doing business as” names that start with what you type.</p><img src="img/search-start.jpg" alt="Employer search box above a map of the United States"></div></div>
+<div class="step"><div class="num">2</div><div><h3>Read and narrow the results</h3><p>Each row shows E-Verify status, H-1B approvals, company size and states. Press “Details” for more.</p><img src="img/search-results.jpg" alt="Search results for equinox with filters, sorting and a table of employers"></div></div>
+<h3>What else it can do</h3>
+<ul>
+<li><strong>Filter</strong> by state, company size, E-Verify status or the year enrolled.</li>
+<li><strong>Browse by state</strong> on the map if you don't have a company in mind. Employers with the most H-1B approvals come first.</li>
+<li><strong>Spot possible staffing firms.</strong> The tag is a guess from the name, so ask where you would actually work.</li>
+<li><strong>Download</strong> your results as a CSV file to track applications.</li>
+</ul>
+<p>Similar names are never merged, so check you have the right legal name. What you type stays in your browser.</p>
+<p><a class="btn" href="https://markplowwright.github.io/opt-employer-checker/search/">Open employer search</a></p>
+</section>
+<dialog id="zoom"><img alt=""></dialog>
 
-  <h2>What you see on LinkedIn</h2>
-  <p>Two small chips appear next to the employer name, or one orange chip when the job posting states a citizenship or clearance requirement. These are the real chips, so you know what to look for.</p>
+<section class="wrap" id="chips">
+<style>
+.warnbox{background:#fff1b8;color:#5c4500;border-radius:10px;padding:.8rem 1rem}
+.chiprow{display:flex;flex-wrap:wrap;gap:.5rem}
+.chip{font:600 .85rem system-ui,sans-serif;border:2px solid transparent;border-radius:999px;padding:.3rem .8rem;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--navy)}
+.g{background:#e1f3e8;color:#0d5c33}.a{background:#fff1b8;color:#5c4500}.p{background:#ece7fb;color:#4b2a99}.n{background:#e9ecf0;color:#3b4450}.e{background:#fcefd2;color:#7a4300}.b{background:#e6edfa;color:#1b3a80}.o{background:#ffe0cc;color:#7a2a00}.r{background:#fbe3df;color:#8a1f11}
+.meaning{margin-top:1rem;border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;min-height:8.5rem;border-left-width:8px}
+.meaning p{margin:.3rem 0}
+</style>
+<h2>What the colours mean</h2>
+<p class="warnbox"><strong>“Not found” does not mean “not enrolled”.</strong> The employer may be listed under a different legal name, or be missing from the data. Ask for their E-Verify company ID.</p>
+<p>Amber always means “look closer”, on both E-Verify and H-1B labels. Read the words on the label to see why.</p>
+<p>Click a label.</p>
+<div class="chiprow" id="row"></div>
+<div class="meaning" aria-live="polite"><p><strong id="what"></strong></p><p id="do"></p></div>
+</section>
 
-  <h3>E-Verify chip</h3>
-  <dl class="chipdoc">
-    <dt><span class="chip ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.8 2.8L16 9.5"/></svg>E-Verify: enrolled</span></dt>
-    <dd>The employer has an open E-Verify enrollment on file. Click the chip to see when it started and whether an end date is listed.</dd>
-    <dt><span class="chip warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 15.8v.4"/></svg>E-Verify: enrolled, ends 2026-12-01</span></dt>
-    <dd>Amber: enrolled under this exact name, but look closer. Either the dashboard lists an end date that is still ahead, or it says Open although an end date has passed ("enrolled, unclear"). Ask the employer for their E-Verify company ID.</dd>
-    <dt><span class="chip related"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>E-Verify: related name</span></dt>
-    <dd>Purple: not an exact match, but a related name is enrolled, for example the same name without "US" or inside brackets. <strong>This is a lead, not a confirmed match.</strong> Click the chip to see the legal name and each enrollment's own status, then check the legal employer name on your offer letter or Form I-983.</dd>
-    <dt><span class="chip ended"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>E-Verify: ended</span></dt>
-    <dd>Every enrollment under this exact name has ended. Other legal entities of this employer may still be enrolled, so check the legal employer name.</dd>
-    <dt><span class="chip none"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12h7"/></svg>E-Verify: not found</span></dt>
-    <dd>The name was not in our data. <strong>"Not found" is not a verdict.</strong> It does not mean the employer is not enrolled. Green needs an exact name match after normalizing, or a brand (doing-business-as) name that belongs to one employer; other related names show purple instead. The employer may use a different legal name. Ask the employer for their E-Verify company ID.</dd>
-    <dt><span class="chip error"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 15.8v.4"/></svg>E-Verify: couldn’t check</span></dt>
-    <dd>The data could not be loaded, for example because you are offline. It never means "not enrolled". Try again.</dd>
-  </dl>
-
-  <h3>H-1B chip</h3>
-  <dl class="chipdoc">
-    <dt><span class="chip h">H-1B: 12 · FY2025</span></dt>
-    <dd>12 H-1B petitions were approved for this employer in fiscal year 2025, the latest full year, from the USCIS H-1B Employer Data Hub. Click the chip for the last few years.</dd>
-    <dt><span class="chip h">H-1B: 8 · FY2026*</span></dt>
-    <dd>The star means the year is still in progress, so the number is partial and will grow.</dd>
-    <dt><span class="chip h">H-1B: 0 · FY2025</span></dt>
-    <dd>Blue: the employer appears in the data, but with no approved petitions that year and none in earlier years either.</dd>
-    <dt><span class="chip h">H-1B: none found</span></dt>
-    <dd>No H-1B records under this exact name. Spelling variants are not merged. That does not mean the employer will not sponsor.</dd>
-    <dt><span class="chip warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7.5v5M12 15.8v.4"/></svg>H-1B: 0 · FY2025</span></dt>
-    <dd>Amber: this exact name had H-1B approvals in earlier years but none in the latest full fiscal year. The employer may have stopped filing, or may file under another name. It is a prompt to look closer, not a verdict.</dd>
-    <dt><span class="chip h">H-1B: 294 · FY2025</span> <span class="sm">on a purple match</span></dt>
-    <dd>On a related-name match the count belongs to the related name, and the panel says so. H-1B numbers cover the whole employer, not your role, and past filings do not promise future sponsorship.</dd>
-  </dl>
-  <h3>Job posting chip</h3>
-  <dl class="chipdoc">
-    <dt><span class="chip post"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5"/><path d="M12 15.8v.4"/></svg>U.S. citizen / clearance</span></dt>
-    <dd>Orange: the job posting itself states a U.S. citizenship, green card, security clearance or similar requirement, for example "U.S. citizenship required" or an active TS/SCI. This chip replaces the E-Verify and H-1B chips on that job. Click it to see one line quoted from the posting. <strong>It is a hint, not a verdict.</strong> Read the full job description and check with the employer. No chip does not mean the job is open to you.</dd>
-  </dl>
-  <p class="sm">On crowded LinkedIn lists the chips are shorter (for example "E-Verify" and "H-1B 12") so they fit on the card. Open the chip for the full wording.</p>
-
-    <h2>Data and sources</h2>
-  <ul>
-    <li>E-Verify: the public <a href="https://www.e-verify.gov/e-verify-employer-search" rel="noopener">E-Verify employer search</a> data. We cover <span id="cov">most</span> E-Verify employers, so an employer can be missing.</li>
-    <li>H-1B approvals: the <a href="https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub" rel="noopener">USCIS H-1B Employer Data Hub</a>.</li>
-    <li>Data date: <strong id="dd">loading&hellip;</strong>. The extension always shows the data date next to what it tells you.</li>
-    <li>Some E-Verify enrollments cover only federal-contract work. An enrollment on file may not apply to the job you are applying for.</li>
-  </ul>
-
-  <h2 id="privacy">Privacy</h2>
-  <ul>
-    <li>The extension reads the company name and the job description shown on the LinkedIn job page you are viewing, inside your browser. The description is only searched for citizenship, green card and security clearance wording; it is never stored or sent anywhere. It runs on linkedin.com, and on Handshake (joinhandshake.com) only if you turn that on.</li>
-    <li>Handshake is off until you turn it on. When you click “Turn on Handshake” (on the extension’s What’s new page, or the “Handshake settings” link at the bottom of a panel), Chrome asks you to allow the extension on joinhandshake.com, which includes school-specific Handshake addresses. On Handshake it reads the employer name on job pages you open, the same way it does on LinkedIn, and nothing else; it does not click, apply or message. You can turn it off at any time from the same button, or in chrome://extensions under the extension’s Details and Site access.</li>
-    <li>Company names never leave your browser. The name is normalized and hashed on your computer, and only the first 3 characters of a hash are used to request a data file. A name can need up to four such requests (for example without "US", or the part inside brackets). Each file is shared by hundreds of employers, so the data site cannot tell which employer you looked at.</li>
-    <li>The data files are static files hosted on GitHub Pages. Like any website, GitHub can see your IP address and which data file was requested. We do not run a server, an account system, analytics, advertising or tracking, and we do not collect, sell or share personal data.</li>
-    <li>The “Search more employers” link in the extension’s panel is an ordinary link. Clicking it opens the search page in a new tab, and nothing about the job, the employer or you is added to the address.</li>
-    <li>The search page works the same way: what you type is matched in your browser against data files, and no search is sent to us or counted. The link you can copy for an employer keeps its name only after the # in the address, which browsers never send to a server.</li>
-    <li>Downloaded data files are kept in your browser's own cache so lookups are fast. They contain public employer data only. Nothing about you or your searches is stored.</li>
-    <li>The extension asks for no browser permissions beyond reading LinkedIn pages and fetching these data files. Handshake access is an optional permission that you grant yourself and can revoke.</li>
-  </ul>
-
-  <h2>Questions to ask before you accept</h2>
+<section class="wrap" id="ask">
+<style>#ask h2{margin:2.5rem 0 1rem}#ask ul.check{padding-left:1.2rem}</style>
+<h2>Questions to ask before you accept</h2>
   <p>The extension is a first look, not an answer. Before you accept an offer, confirm these with the employer, and with your DSO:</p>
   <ul class="check">
     <li>Is the employer enrolled in E-Verify right now? Ask for their E-Verify company ID.</li>
@@ -133,33 +149,128 @@ code{background:#f1f3f6;padding:.05rem .3rem;border-radius:4px;font-size:.9em}
     <li>Do they employ you directly, or are you placed at a client by a staffing or consulting firm?</li>
     <li>Does your DSO agree this job and employer meet the OPT rules?</li>
   </ul>
+</section>
 
-  <h2>Handshake (optional)</h2>
-  <p>Since version 1.0.5 the E-Verify and H-1B chips can also appear on Handshake job pages, the same way they do on LinkedIn. It is off until you turn it on. The orange citizen / clearance chip is LinkedIn only for now.</p>
+<section class="wrap" id="faq">
+<style>
+details{border-bottom:1px solid var(--line);padding:.7rem 0}
+summary{cursor:pointer;font-weight:700}
+</style>
+<h2>Common questions</h2>
+<details><summary>Why can't it find a company I know?</summary><p>The government lists often use a legal name that differs from the brand name. “Not found” is not a “no”. Look for the legal name on the job post or offer letter, or ask the employer.</p></details>
+<details><summary>What do the H-1B numbers count?</summary><p>Petitions approved by USCIS for that exact name, by government fiscal year. They are not Labor Department applications (LCAs), and they don't promise the company will sponsor you.</p></details>
+<details><summary>How fresh is the data?</summary><p>The data date is shown in the extension, on the search page, and in “Where the data comes from” on this page.</p></details>
+<details><summary>Does a green label mean my I-983 will be signed?</summary><p>No. It means an open E-Verify enrollment is on file. Ask the employer, and ask your DSO.</p></details>
+</section>
 
-  <h2>Employer search page</h2>
-  <p>You can look up any employer by name, or browse enrolled employers by state, without LinkedIn or the extension: <a href="search/">open the employer search</a>. It uses the same data and the same exact-name matching as the extension. Since version 1.0.6 every panel in the extension also has a “Search more employers” link that opens this page in a new tab.</p>
+<section class="wrap" id="data">
+<style>#data h2{margin:2.5rem 0 1rem}</style>
+<h2>Where the data comes from</h2>
+<ul>
+<li><strong>E-Verify:</strong> the public <a href="https://www.e-verify.gov/e-verify-employer-search">E-Verify employer search</a> data.</li>
+<li><strong>H-1B:</strong> approved petitions from the <a href="https://www.uscis.gov/tools/reports-and-studies/h-1b-employer-data-hub">USCIS H-1B Employer Data Hub</a>.</li>
+<li><strong>Data date:</strong> <span id="dd">loading</span> (covers <span id="cov">most of</span> the E-Verify dashboard lists).</li>
+</ul>
+<p>Some E-Verify enrollments cover only federal-contract work, so one may not apply to the job you want.</p>
+</section>
 
-  <h2>What's next</h2>
-  <p>This is a side project, so these are plans, not promises, and there are no dates.</p>
-  <ul>
-    <li>More job sites beyond LinkedIn and Handshake.</li>
-    <li>Regular data refreshes, with the data date always shown.</li>
-  </ul>
-
-  <h2>Not affiliated</h2>
-  <p>OPT Employer Checker is an independent project. It is not affiliated with, endorsed by, or sponsored by DHS, USCIS, E-Verify or LinkedIn. It is made by a student on OPT for other students.</p>
-
-  <h2>Open source</h2>
-  <p>The code and the data pipeline are public at <a href="https://github.com/Markplowwright/opt-employer-checker" rel="noopener">github.com/Markplowwright/opt-employer-checker</a>. Found a wrong result or a missing employer? <a href="https://github.com/Markplowwright/opt-employer-checker/issues" rel="noopener">Open an issue</a>.</p>
+<section class="wrap" id="privacy-wrap">
+<style>
+#privacy{margin:2.5rem 0 .4rem}
+.pvlede{color:var(--muted);margin:0 0 1rem}
+.pvgrid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:0 0 1.4rem}
+.pvcard{background:var(--soft);border:1px solid var(--line);border-left:5px solid var(--brass);border-radius:10px;padding:.8rem 1rem}
+.pvcard strong{display:block;color:var(--navy);margin-bottom:.15rem}
+.pvcard span{font-size:.92rem;color:var(--muted)}
+#privacy-wrap h3{margin:1.2rem 0 .4rem}
+details.pv{border:1px solid var(--line);border-radius:10px;padding:.2rem .9rem;margin:.5rem 0;background:#fff}
+details.pv summary{padding:.55rem 0}
+details.pv[open]{background:var(--soft)}
+details.pv p{margin:.2rem 0 .8rem}
+@media (max-width:640px){.pvgrid{grid-template-columns:1fr}}
+</style>
+<h2 id="privacy">Privacy</h2>
+<p class="pvlede">The short version. Tap a topic below for the full details.</p>
+<div class="pvgrid">
+<div class="pvcard"><strong>Stays in your browser</strong><span>Company names are matched on your computer. They are not sent to us.</span></div>
+<div class="pvcard"><strong>Nothing collected about you</strong><span>No account, analytics, advertising or tracking. We do not run a server.</span></div>
+<div class="pvcard"><strong>Handshake is off until you turn it on</strong><span>You grant that permission yourself and can take it back at any time.</span></div>
+<div class="pvcard"><strong>What GitHub can see</strong><span>The data files are hosted on GitHub Pages, which can see your IP address and which data file was requested.</span></div>
+</div>
+<h3>Full details</h3>
+<details class="pv"><summary>What the extension reads</summary><p>The extension reads the company name and the job description shown on the LinkedIn job page you are viewing, inside your browser. The description is only searched for citizenship, green card and security clearance wording; it is never stored or sent anywhere. It runs on linkedin.com, and on Handshake (joinhandshake.com) only if you turn that on.</p></details>
+<details class="pv"><summary>Handshake (optional)</summary><p>Handshake is off until you turn it on. When you click “Turn on Handshake” (on the extension’s What’s new page, or the “Handshake settings” link at the bottom of a panel), Chrome asks you to allow the extension on joinhandshake.com, which includes school-specific Handshake addresses. On Handshake it reads the employer name on job pages you open, the same way it does on LinkedIn, and nothing else; it does not click, apply or message. You can turn it off at any time from the same button, or in chrome://extensions under the extension’s Details and Site access.</p></details>
+<details class="pv"><summary>How company names are handled</summary><p>Company names never leave your browser. The name is normalized and hashed on your computer, and only the first 3 characters of a hash are used to request a data file. A name can need up to four such requests (for example without "US", or the part inside brackets). Each file is shared by hundreds of employers, so the data site cannot tell which employer you looked at.</p></details>
+<details class="pv"><summary>Where the data files are hosted</summary><p>The data files are static files hosted on GitHub Pages. Like any website, GitHub can see your IP address and which data file was requested. We do not run a server, an account system, analytics, advertising or tracking, and we do not collect, sell or share personal data.</p></details>
+<details class="pv"><summary>The “Search more employers” link</summary><p>The “Search more employers” link in the extension’s panel is an ordinary link. Clicking it opens the search page in a new tab, and nothing about the job, the employer or you is added to the address.</p></details>
+<details class="pv"><summary>The search page</summary><p>The search page works the same way: what you type is matched in your browser against data files, and no search is sent to us or counted. The link you can copy for an employer keeps its name only after the # in the address, which browsers never send to a server.</p></details>
+<details class="pv"><summary>Your browser's cache</summary><p>Downloaded data files are kept in your browser's own cache so lookups are fast. They contain public employer data only. Nothing about you or your searches is stored.</p></details>
+<details class="pv"><summary>Permissions</summary><p>The extension asks for no browser permissions beyond reading LinkedIn pages and fetching these data files. Handshake access is an optional permission that you grant yourself and can revoke.</p></details>
+</section>
+<section class="wrap" id="about">
+<style>#about h2{margin:2.5rem 0 1rem}</style>
+<h2>Not affiliated</h2>
+<p>OPT Employer Checker is an independent project. It is not affiliated with, endorsed by, or sponsored by DHS, USCIS, E-Verify or LinkedIn. It is made by a student on OPT for other students.</p>
+<h2>Free</h2>
+<p>OPT Employer Checker is a free personal project. Found a wrong result or a missing employer? <a href="https://github.com/Markplowwright/opt-employer-checker/issues" rel="noopener">Report it here</a>.</p>
+<p>© 2026 Mark Plowright. All rights reserved. The employer data comes from public U.S. government sources and is not covered by this notice.</p>
+</section>
 </main>
-<footer><div class="wrap">Unofficial. Not legal advice. This can't guarantee an I-983 will be accepted. Ask your DSO.</div></footer>
+
+<main id="dsopage" class="wrap" hidden>
+<style>
+#dsopage h1{margin:1.8rem 0 .3rem;color:var(--navy)}
+#dsopage h2{margin:1.6rem 0 .4rem;font-size:1.15rem}
+.cite{background:var(--soft);border-radius:10px;padding:.8rem 1rem}
+#copy{font:inherit;padding:.35rem .9rem;border-radius:8px;border:2px solid var(--navy);background:#fff;cursor:pointer}
+</style>
+<h1>For DSOs and career centers</h1>
+<p>A one-page summary of what the tool can and cannot tell a student.</p>
+<h2>What it checks</h2>
+<ul><li>Whether an employer name appears in the public E-Verify employer search data.</li><li>H-1B petitions approved under that name, from the USCIS H-1B Employer Data Hub.</li><li>Shows these on LinkedIn job pages, and on Handshake if the student turns it on.</li><li>Whether a LinkedIn job post states a citizenship or clearance requirement.</li></ul>
+<h2>What it cannot tell you</h2>
+<ul><li>Whether the employer will sign an I-983 or sponsor a particular student.</li><li>That an employer is not enrolled. A name may be listed differently or be missing.</li><li>Whether an enrollment covers the job in question. Some cover only federal-contract work.</li></ul>
+<h2>Data dates</h2>
+<p>Shown with every result (currently <span class="ddcopy">loading</span>). Students should note the date when they record a check.</p>
+<h2>How to cite it</h2>
+<p class="cite" id="cite">OPT Employer Checker. Employer search. https://markplowwright.github.io/opt-employer-checker/search/ (data as of <span class="ddcopy">[date]</span>; accessed <span id="today"></span>).</p>
+<p><button id="copy" type="button">Copy citation</button> <span id="copied" role="status"></span></p>
+<p>This is an independent project, not affiliated with DHS, USCIS, E-Verify or LinkedIn. It is not legal advice.</p>
+<p><a href="#top">Back to the home page</a></p>
+</main>
+
+<style>
+.flinks{margin:0 0 .6rem}.flinks a{margin:0 .15rem}footer{border-top:1px solid var(--line);margin-top:2.5rem;padding:1.2rem 0;color:var(--muted);font-size:.85rem}
+</style>
+<footer><div class="wrap"><p class="flinks"><a href="#privacy">Privacy</a> · <a href="#dso">For DSOs</a> · <a href="https://github.com/Markplowwright/opt-employer-checker/issues">Report a problem</a></p>Unofficial. Not legal advice. This can't guarantee an I-983 will be accepted. Ask your DSO.</div></footer>
+
 <script>
-// Reads this site's own meta.json (same origin). No third-party requests are made from this page.
-fetch("meta.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(m){
-  if(m.data_date)document.getElementById("dd").textContent=m.data_date;
+const chips=[
+["g","E-Verify: enrolled","Green: an open E-Verify enrollment is on file.","Still ask the employer to confirm, and ask whether they will sign your I-983."],
+["a","E-Verify: enrolled, ends 2027-06-30","Amber: enrolled, but an end date needs a closer look.","Ask the employer for their E-Verify company ID."],
+["p","E-Verify: related name","Purple: not an exact match, but a similar name is enrolled.","Treat it as a lead. Check the legal employer name."],
+["e","E-Verify: ended","Tan: every enrollment under this exact name has ended.","Another legal entity of the employer may still be enrolled. Ask."],
+["n","E-Verify: not found","Grey: the name is not in our data. This does not mean “not enrolled”.","Ask for the legal name and E-Verify company ID."],
+["r","E-Verify: couldn't check","Red: the data could not be loaded.","Try again. It says nothing about the employer."],
+["b","H-1B: 12 · FY2025","Blue: example of 12 petitions approved in that fiscal year.","It shows past sponsorship, not a promise."],
+["a","H-1B: 0 · FY2025","Amber: approvals in earlier years, none in the latest full year.","Ask whether they still sponsor, or file under another name."],
+["o","U.S. citizen / clearance","Orange (LinkedIn only): the job post itself states a citizenship, green card or clearance requirement.","Read the full post and check with the employer."]];
+const row=document.getElementById("row");
+function pick(i){[...row.children].forEach((b,j)=>b.setAttribute("aria-pressed",i===j));document.getElementById("what").textContent=chips[i][2];document.getElementById("do").textContent=chips[i][3];const c=getComputedStyle(row.children[i]),m=document.querySelector(".meaning");m.style.borderLeftColor=c.color;m.style.backgroundColor="color-mix(in srgb, "+c.backgroundColor+" 40%, white)"}
+chips.forEach((c,i)=>{const b=document.createElement("button");b.type="button";b.className="chip "+c[0];b.textContent=c[1];b.onclick=()=>pick(i);row.appendChild(b)});
+pick(0);
+
+document.getElementById("today").textContent=new Date().toISOString().slice(0,10);
+fetch("meta.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(m=>{
+  if(m.data_date){document.getElementById("dd").textContent=m.data_date;document.querySelectorAll(".ddcopy").forEach(e=>e.textContent=m.data_date)}
   if(m.coverage_pct)document.getElementById("cov").textContent="about "+(Math.round(m.coverage_pct*10)/10)+"% of";
-}).catch(function(){document.getElementById("dd").textContent="see the extension for the current date"});
+}).catch(()=>{const t="the date shown in the extension";document.getElementById("dd").textContent=t;document.querySelectorAll(".ddcopy").forEach(e=>e.textContent=t)});
+const zoom=document.getElementById("zoom");
+document.querySelectorAll(".step img").forEach(i=>i.onclick=()=>{const z=zoom.firstElementChild;z.src=i.src;z.alt=i.alt;zoom.showModal()});
+zoom.onclick=()=>zoom.close();
+document.getElementById("copy").onclick=()=>{const s=document.getElementById("copied");const fail=()=>s.textContent="Select the text above and copy it.";try{navigator.clipboard.writeText(document.getElementById("cite").textContent).then(()=>s.textContent="Copied.",fail)}catch(e){fail()}};
+function route(){const h=location.hash.slice(1),d=h==="dso";document.getElementById("home").hidden=d;document.getElementById("dsopage").hidden=!d;if(d)scrollTo(0,0);else{const t=h&&document.getElementById(h);if(t)t.scrollIntoView()}}
+addEventListener("hashchange",route);route();
 </script>
 </body>
 </html>
