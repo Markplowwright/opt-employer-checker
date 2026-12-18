@@ -138,7 +138,7 @@ jobs:
       - name: Add the About page, the speed-test page and the lookup code it uses
         run: |
           mkdir -p _site/img
-          cp site/video.mp4 site/poster.jpg _site/
+          cp site/video.mp4 site/poster.jpg site/share.png _site/
           cp site/img/*.jpg _site/img/
           cp site/index.html site/speedtest.html site/icon.svg site/favicon-32.png site/sitemap.xml site/google6d49091001319062.html _site/
           mkdir -p _site/search
