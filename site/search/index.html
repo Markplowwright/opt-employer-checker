@@ -44,13 +44,17 @@ button,input,select{font-family:inherit}
 .top .grow{flex:1}
 .hdrbtn{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;background:var(--gold);color:var(--navy);font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
 .hdrbtn:hover{background:#d6b56d}
-@media (max-width:760px){.hdrbtn{min-height:36px;padding:0 13px;font-size:13px}}
+.hdrghost{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--gold);color:var(--cream);font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.hdrghost:hover{background:rgba(200,164,92,.16)}
+.top a.logolink{display:block;line-height:0}
+@media (max-width:760px){.hdrbtn,.hdrghost{min-height:36px;padding:0 13px;font-size:13px}}
 </style>
 <header>
   <div class="top">
-    <img class="logo" src="logo-horizontal.svg" alt="OPT Employer Checker" width="232" height="58">
+    <a class="logolink" href="https://markplowwright.github.io/opt-employer-checker/" aria-label="OPT Employer Checker, about this tool"><img class="logo" src="logo-horizontal.svg" alt="OPT Employer Checker" width="232" height="58"></a>
     <span class="sub">Employer search</span>
     <span class="grow"></span>
+    <a class="hdrghost" href="https://markplowwright.github.io/opt-employer-checker/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>About this tool</a>
     <a class="hdrbtn" href="https://chromewebstore.google.com/detail/opt-employer-checker/jcdgingcdeeghlegpohgceclekoaacod" rel="noopener">Add to Chrome (free)</a>
   </div>
 </header>
