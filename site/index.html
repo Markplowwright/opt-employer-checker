@@ -73,6 +73,14 @@ nav a:hover{color:var(--brass)}
 .chapnow{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-top:.1rem;min-height:1.3rem}
 .chapnow #cn{font-weight:600;color:var(--navy)}
 .chapnow #ct{font-variant-numeric:tabular-nums}
+.cshare{font:600 .8rem system-ui,sans-serif;color:var(--navy);background:#fff;border:1px solid #cfc8b6;border-radius:999px;padding:.5rem .95rem;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.cshare:hover,.cshare:focus-visible{border-color:var(--brass);background:#fbf8ef}
+.cshare svg{width:15px;height:15px;flex:none}
+.chapnow{align-items:center;gap:.6rem}
+.chapnow #cn{flex:1;min-width:0}
+.shr{display:flex;align-items:center;justify-content:space-between;gap:.5rem .8rem;flex-wrap:wrap;margin-top:.5rem;padding:.55rem .7rem .55rem .9rem;background:#fbf8ef;border:1px solid #e4dcc6;border-radius:12px}
+.shrt{font-size:.85rem;color:var(--muted);flex:1 1 14rem}
+@media (max-width:640px){.shr{flex-direction:column;align-items:stretch}.shrt{flex:none}.shr .cshare{justify-content:center}}
 .vbox.mini{position:fixed;right:12px;bottom:12px;width:min(320px,62vw);height:auto;aspect-ratio:1280/832;z-index:60;border-radius:12px;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.4);border:2px solid var(--brass);background:#000}
 .vbox.mini .vbar{display:flex;justify-content:space-between;position:absolute;top:0;left:0;right:0;z-index:2;padding:.25rem;background:linear-gradient(#000a,#0000)}
 .vbar button{background:#000b;color:#fff;border:1px solid #fff5;border-radius:8px;font:600 .8rem system-ui,sans-serif;padding:.35rem .6rem;min-height:32px;cursor:pointer}
@@ -94,7 +102,7 @@ nav a:hover{color:var(--brass)}
 </style>
 <section class="hero" id="top"><div class="wrap">
 <h1>Check E-Verify and H-1B before you apply.</h1>
-<div class="vlayout"><div class="vmain"><div class="video" id="video"><div class="vbox" id="vbox"><div class="vbar" id="vbar"><button type="button" id="vback" aria-label="Back to the big video">&#8593; Back to video</button><button type="button" id="vclose" aria-label="Hide the small video (it keeps playing)">&#10005;</button></div><video controls preload="metadata" poster="poster.jpg" playsinline><source src="video.mp4" type="video/mp4">Your browser can't play this video. Read the steps below.</video></div></div></div><div class="chaps" role="group" aria-label="Video chapters"><div class="chhint">Jump to a section</div><div class="segs" id="segs"></div><div class="chapnow"><span id="cn"></span><span id="ct"></span></div></div></div>
+<div class="vlayout"><div class="vmain"><div class="video" id="video"><div class="vbox" id="vbox"><div class="vbar" id="vbar"><button type="button" id="vback" aria-label="Back to the big video">&#8593; Back to video</button><button type="button" id="vclose" aria-label="Hide the small video (it keeps playing)">&#10005;</button></div><video controls preload="metadata" poster="poster.jpg" playsinline><source src="video.mp4" type="video/mp4">Your browser can't play this video. Read the steps below.</video></div></div></div><div class="chaps" role="group" aria-label="Video chapters"><div class="chhint">Jump to a section</div><div class="segs" id="segs"></div><div class="chapnow"><span id="cn"></span><span id="ct" hidden></span></div><div class="shr"><span class="shrt">Want to send someone straight to this part of the video?</span><button type="button" class="cshare" id="cs" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg><span id="cst">Copy link</span></button></div></div></div>
 <button type="button" id="vpill" hidden>&#9654; Video still playing &middot; Show</button>
 <details class="tx" id="tx"><summary>Transcript</summary><div class="txb" id="txb">
 <p><span class="ts" data-t="0" tabindex="0"><span class="w" data-t="0.00">This</span> <span class="w" data-t="0.09">is</span> <span class="w" data-t="0.18">the</span> <span class="w" data-t="0.26">OPT</span> <span class="w" data-t="0.80">Employer</span> <span class="w" data-t="1.20">Checker,</span> <span class="w" data-t="1.73">a</span> <span class="w" data-t="1.84">free</span> <span class="w" data-t="2.19">Chrome</span> <span class="w" data-t="2.45">extension</span> <span class="w" data-t="2.90">that</span> <span class="w" data-t="3.02">I've</span> <span class="w" data-t="3.20">built</span> <span class="w" data-t="3.48">for</span> <span class="w" data-t="3.61">international</span> <span class="w" data-t="4.18">students</span> <span class="w" data-t="4.64">just</span> <span class="w" data-t="4.86">like</span> <span class="w" data-t="5.09">me</span> <span class="w" data-t="5.30">here</span> <span class="w" data-t="5.62">in</span> <span class="w" data-t="5.79">the</span> <span class="w" data-t="5.86">U.S.</span></span></p>
@@ -353,8 +361,9 @@ document.getElementById("copy").onclick=()=>{const s=document.getElementById("co
 function route(){const h=location.hash.slice(1),d=h==="dso";document.getElementById("home").hidden=d;document.getElementById("dsopage").hidden=!d;if(d)scrollTo(0,0);else{const t=h&&document.getElementById(h);if(t)t.scrollIntoView()}}
 addEventListener("hashchange",route);route();
 
-(function(){var wrap=document.getElementById("video"),box=document.getElementById("vbox"),v=box.querySelector("video"),pill=document.getElementById("vpill"),off=false,dismissed=false;
-function started(){return v.currentTime>0&&!v.ended}
+(function(){var wrap=document.getElementById("video"),box=document.getElementById("vbox"),v=box.querySelector("video"),pill=document.getElementById("vpill"),off=false,dismissed=false,played=false;
+function started(){return played&&v.currentTime>0&&!v.ended}
+v.addEventListener("play",function(){played=true});
 function upd(){var mini=off&&started()&&!dismissed;box.classList.toggle("mini",off&&started());box.classList.toggle("gone",off&&started()&&dismissed);pill.hidden=!(off&&started()&&dismissed&&!v.paused)}
 new IntersectionObserver(function(e){off=!e[0].isIntersecting;if(!off)dismissed=false;upd()},{threshold:0.15}).observe(wrap);
 ["play","pause","ended","seeked"].forEach(function(n){v.addEventListener(n,upd)});
@@ -362,8 +371,9 @@ document.getElementById("vclose").onclick=function(){dismissed=true;upd()};
 pill.onclick=function(){dismissed=false;upd()};
 document.getElementById("vback").onclick=function(){wrap.scrollIntoView({behavior:"smooth",block:"center"})};
 })();
-(function(){var v=document.querySelector("#vbox video"),sg=document.getElementById("segs"),cn=document.getElementById("cn"),ct=document.getElementById("ct"),hover=-1;
-var C=[["Overview",0],["Add to Chrome",69],["On LinkedIn",85],["On Handshake",101],["U.S. citizen / clearance badge",114],["E-Verify government site",145],["The search page",208],["SAR Academy example",234],["Please read",364]];
+(function(){var v=document.querySelector("#vbox video"),sg=document.getElementById("segs"),cn=document.getElementById("cn"),ct=document.getElementById("ct"),cs=document.getElementById("cs"),cst=document.getElementById("cst"),cur=0,tm_on=false,hover=-1;
+/* The third item in each row is the name used in shared links (#video=name). Never rename one: links people already sent would stop working. Start times (second item) can change freely. */
+var C=[["Intro",0,"intro"],["The 5 things in this video",16,"five-things"],["Add to Chrome",69,"add-to-chrome"],["On LinkedIn",85,"linkedin"],["On Handshake",101,"handshake"],["U.S. citizen / clearance badge",114,"citizen-badge"],["E-Verify government site",145,"e-verify"],["The search page",208,"search-page"],["SAR Academy example",234,"sar-example"],["Please read",364,"please-read"]];
 function f(t){var m=Math.floor(t/60),s=Math.floor(t%60);return m+":"+(s<10?"0":"")+s}
 function end(i){return i+1<C.length?C[i+1][1]:(v.duration||411.7)}
 C.forEach(function(c,i){var b=document.createElement("button");b.type="button";b.className="seg";b.setAttribute("aria-label",c[0]+", "+f(c[1]));b.innerHTML="<i></i><span class=\"tm\">"+f(c[1])+"</span>";
@@ -371,8 +381,26 @@ b.onclick=function(){v.currentTime=c[1];v.play();hover=-1;mark()};
 b.onmouseenter=b.onfocus=function(){hover=i;mark()};b.onmouseleave=b.onblur=function(){hover=-1;mark()};sg.appendChild(b)});
 function mark(){var t=v.currentTime,k=0;C.forEach(function(c,i){if(t>=c[1])k=i});
 [].forEach.call(sg.children,function(b,i){var p=t>=end(i)?100:t<C[i][1]?0:(t-C[i][1])/(end(i)-C[i][1])*100;b.querySelector("i").style.width=p+"%";b.setAttribute("aria-current",i===k&&t>0)});
-var s=hover>=0?hover:k;cn.textContent=C[s][0];ct.textContent=""}
+var s=hover>=0?hover:k;cn.textContent=C[s][0];ct.textContent="";cur=k;if(!tm_on)cst.textContent=lab();cs.setAttribute("aria-label",(canShare?"Share":"Copy a link to")+" the section: "+C[k][0]+", starting at "+f(C[k][1]))}
 ["timeupdate","seeked","play","pause","loadedmetadata"].forEach(function(n){v.addEventListener(n,mark)});mark();
+/* share a section */
+var REAL="https://markplowwright.github.io/opt-employer-checker/",live=/github\.io$/.test(location.hostname),base=live?location.origin+location.pathname:REAL;
+var canShare=!!navigator.share&&matchMedia("(pointer:coarse)").matches;
+function lab(){return (canShare?"Share this part":"Copy link to this part")+" ("+f(C[cur][1])+")"}
+function linkFor(i){return base+"#video="+C[i][2]}
+var tm;function said(t){tm_on=true;cst.textContent=t;clearTimeout(tm);tm=setTimeout(function(){tm_on=false;cst.textContent=lab()},2600)}
+function copyText(u){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(u);return new Promise(function(ok,no){var a=document.createElement("textarea");a.value=u;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")?ok():no()}catch(e){no()}document.body.removeChild(a)})}
+cs.onclick=function(){var i=cur,u=linkFor(i);
+function doCopy(){copyText(u).then(function(){said("Copied \u2713 It opens at "+f(C[i][1]))},function(){prompt("Copy this link:",u)})}
+if(canShare){navigator.share({title:"OPT Employer Checker: "+C[i][0],url:u}).catch(function(e){if(e&&e.name==="AbortError")return;canShare=false;doCopy()})}
+else doCopy()};
+/* open a shared link: #video=slug */
+function openShared(h){var m=/^#video=([a-z0-9-]+)$/.exec(h||"");if(!m)return false;var i=-1;C.forEach(function(c,j){if(c[2]===m[1])i=j});if(i<0)return false;
+document.getElementById("video").scrollIntoView({block:"center"});
+function seek(){try{v.currentTime=C[i][1]}catch(e){}mark()}
+if(v.readyState>=1)seek();else{v.addEventListener("loadedmetadata",seek,{once:true});v.load()}return true}
+openShared(location.hash);addEventListener("hashchange",function(){openShared(location.hash)});
+
 })();
 (function(){var v=document.querySelector("#vbox video"),box=document.getElementById("txb"),tx=document.getElementById("tx"),S=[].slice.call(box.querySelectorAll(".ts")),W=[].slice.call(box.querySelectorAll(".w")),cur=-1,manual=0;
 box.addEventListener("wheel",function(){manual=Date.now()},{passive:true});box.addEventListener("touchmove",function(){manual=Date.now()},{passive:true});
